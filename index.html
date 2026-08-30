@@ -566,7 +566,8 @@
     <ul>
       <li>平日（月曜〜金曜）のみです。土曜・日曜には当番を置きません。</li>
       <li>祝日には当番を置きません。振替休日と国民の休日も自動で除きます。</li>
-      <li>割り当ての単位は「その月のその曜日」です。原則として、同じ月の同じ曜日は同じ人が通しで担当します。</li>
+      <li>割り当ては1日ずつ決めますが、<b>同じ月の同じ曜日はできるだけ同じ人が続けて担当</b>します。
+          担当が月の途中で変わる条件は<b>4. 担当者の決めかた</b>にまとめています。</li>
     </ul>
 
     <h3>2. 必ず守るルール</h3>
@@ -580,7 +581,8 @@
       </table>
     </div>
     <p>条件を満たす人が1人もいない日は<b>未割当（空欄）</b>にして、作成後にその件数をお知らせします。</p>
-    <p>月の途中でローテが始まる・終わる場合は、その月の途中で担当が交代します。</p>
+    <p>月の途中でローテが始まる・終わる場合は、その月の途中で担当が交代します。
+       <b>月の前半だけ・後半だけ空いている人にも、その空いている期間の当番が入ります。</b></p>
 
     <h3>3. できる限り守るルール</h3>
     <div class="tblwrap">
@@ -593,13 +595,28 @@
     <p>人数が足りないときは、先に「2日連続で担当しない」のほうを崩します。
        週の回数が<span class="rCap2">2</span>回を超えるより、連続する日ができるほうを許容します。</p>
     <p>土日祝を挟む場合は連続にあたりません（金曜と翌月曜、祝日を挟んだ月曜と水曜など）。
-       どうしても守れなかった枠は、作成後に件数をお知らせします。</p>
+       どうしても守れなかった日は、作成後に件数をお知らせします。</p>
 
     <h3>4. 担当者の決めかた</h3>
+    <p>当番日を古いほうから1日ずつ見ていき、<b>その月のその曜日を前回担当した人をそのまま続けます</b>。
+       次のどれかに当てはまったときだけ交代します。</p>
+    <ul>
+      <li>その人がその日を担当できない（外勤日・ローテ期間中）。</li>
+      <li>続けると<b>週<span class="rCap2">2</span>回まで</b>を超える、または2日連続になる。</li>
+      <li>その曜日を担当できる<b>顔ぶれが前回から変わり</b>（誰かのローテが始まった・明けた）、
+          そのうえでその人の年度内の担当日数が、いちばん少ない人より
+          <b><span id="rCont">1</span>日</b>より多い。</li>
+    </ul>
+    <p>顔ぶれが変わらないかぎり担当は変わりません。そのため、ふだんの月は今までどおり
+       同じ人が月を通して担当し、<b>誰かのローテが始まる・明ける月だけ、その日を境に交代</b>します。</p>
+    <p>交代するときは、次の順で選びます。</p>
     <ul>
       <li>その年度の担当日数が少ない人を優先します。</li>
       <li>同じ月に担当が偏らないように分散します。</li>
-      <li>そのうえで同じ条件なら、ランダムに決めます。</li>
+      <li>担当日数が並んだときは、<b>その月にローテで一部しか空いていない人</b>を先にします。
+          その人は空いているうちに入れないと、その月はまったく担当できないためです。</li>
+      <li>そのうえで同じ条件なら、日付と人によって決まる固定の順で選びます。
+          <b>登録内容が同じであれば、作り直しても同じ当番表になります。</b></li>
     </ul>
 
     <h3>5. 担当日数の均等化</h3>
@@ -608,8 +625,10 @@
     <ol>
       <li>多い人の枠を、そのまま少ない人へ渡す。</li>
       <li>渡せない場合は、多い人と少ない人で枠を交換する。</li>
-      <li>それでも差が残る分だけ、枠の最終日を1日だけ渡す（この場合のみ、その月の途中で交代が1回増えます）。</li>
+      <li>それでも差が残る分だけ、1日だけ渡す（この場合のみ、その月の途中で交代が1回増えます）。</li>
     </ol>
+    <p>このとき、<b>ローテで月の一部しか空いていない月の当番は、その人から取り上げません</b>。
+       取り上げるとその人はその月にまったく入れなくなるためです（ほかに動かしようがない場合だけ例外です）。</p>
 
     <h3>6. 年度と「作成を始める月」</h3>
     <ul>
@@ -954,7 +973,11 @@ function pColor(id){ const i=data.people.findIndex(p=>p.id===id); return COLORS[
 function pName(id){ const p=data.people.find(x=>x.id===id); return p?p.name:'?'; }
 
 /* ================= 自動作成 =================
-   ルール（守れない枠が出た場合は作成後に件数を報告します）
+   割り当ては1日ずつ決めます。ただし「その月のその曜日」は、担当できるかぎり
+   同じ人が続くようにします（交代するのは下の CONT_TOL・週上限・2日連続に触れたときだけ）。
+   こうすることで、月の前半だけ空いている人にもその前半を任せられます。
+
+   ルール（守れない日が出た場合は作成後に件数を報告します）
    ・1人あたり週2回まで
    ・2日連続で担当しない（前日・翌日に当番が入らない）
    ・年度内の担当日数をできるだけ均等に（BALANCE_TOL 以内を目指す）
@@ -963,6 +986,7 @@ function pName(id){ const p=data.people.find(x=>x.id===id); return p?p.name:'?';
 const DEFAULT_GEN_START={2026:8};  // 初回のみ使う既定値。以後は画面から変更でき、data.genStart に保存されます
 const WEEK_CAP=2;           // 1人あたりの週の担当回数の上限
 const BALANCE_TOL=1;        // 担当日数の「最多−最少」をここまで詰める
+const CONT_TOL=1;           // 前の当番日と同じ人を続ける許容差。担当日数が最少の人よりこれより多くなったら交代する
 const FY_MIN=2026;          // 年度の選択肢の下限（このアプリの運用開始年度）
 const FY_AHEAD=5;           // 今年度から何年度先まで選べるようにするか
 
@@ -984,6 +1008,13 @@ function skippedLabel(fy){
 }
 /* 集計・作成の対象になる最初の日付 */
 function genFromDs(fy){ const f=genMonths(fy)[0]; return k(f.y,f.m,1); }
+/* 候補が同点のときの並べ替えに使う、ごく小さな差。日付と人のIDから決まる固定値なので、
+   登録内容が同じなら何度作り直しても同じ当番表になります（0〜0.01 未満）。 */
+function tieBreak(ds,id){
+  let h=2166136261; const s=ds+'|'+id;
+  for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
+  return ((h>>>0)%1000)/100000;
+}
 
 function generate(){
   const members=data.people.filter(p=>p.active);
@@ -1039,32 +1070,59 @@ function generate(){
     return use&&use.slice().sort((a,b)=>score(a)-score(b))[0];
   }
 
+  /* 対象になる当番日を、日付の早い順にすべて並べる */
+  const allDays=[];
+  const monthDays={};
   for(const {y,m} of months){
-    const mk=`${y}-${m}`; monthCnt[mk]={};
-    for(let wd=1;wd<=5;wd++){
-      const dates=slotDates(y,m,wd);
-      if(dates.length===0)continue;
-      const cands=members.filter(p=>!(p.gaikin||[]).includes(wd));
-      const score=p=>st.load[p.id]+(monthCnt[mk][p.id]||0)*0.3+Math.random()*0.01;
-      const full=cands.filter(p=>dates.every(ds=>availOnDate(p,ds)));
-      const p=full.length?pick(full,dates,score):null;
-      if(p){
-        dates.forEach(ds=>assign(p.id,ds));
-        monthCnt[mk][p.id]=(monthCnt[mk][p.id]||0)+1;
-      }else{
-        // 月の途中でローテが始まる等で通しの担当を置けない場合は日ごとに分ける
-        let i=0;
-        while(i<dates.length){
-          const av=cands.filter(q=>availOnDate(q,dates[i]));
-          if(av.length===0){ sched[dates[i]]=''; blank++; i++; continue; }
-          const q=pick(av,[dates[i]],score); let j=i;
-          while(j<dates.length && feasible(q,[dates[j]],true,true)){ assign(q.id,dates[j]); j++; }
-          if(j===i){ assign(q.id,dates[i]); j=i+1; }   // 制約は満たせないがこの1日は埋める
-          monthCnt[mk][q.id]=(monthCnt[mk][q.id]||0)+1;
-          i=j;
-        }
-      }
+    const mk=`${y}-${m}`; monthCnt[mk]={}; monthDays[mk]=[];
+    for(let wd=1;wd<=5;wd++)slotDates(y,m,wd).forEach(ds=>{
+      allDays.push({ds,y,m,wd}); monthDays[mk].push({ds,wd});
+    });
+  }
+  allDays.sort((a,b)=>a.ds<b.ds?-1:a.ds>b.ds?1:0);
+
+  /* その月に、その人がローテで欠ける割合を除いた「空き具合」(0〜1)。
+     1なら月まるごと空いている、0.5なら月の半分だけ空いている、という意味です。
+     外勤日はその人がいつも持っている曜日なので、ここでは数に入れません
+     （毎月おなじだけ減るため、特定の月だけ事情がある人と区別できなくなります）。
+     月の一部しか空いていない人は、空いているうちに当番へ入れないとその月は担当できないので、
+     人数が曜日より多くて誰かが休む月に、その人をあと回しにしないために使います。 */
+  const monthAvail={};
+  for(const mk of Object.keys(monthDays)){
+    const all=monthDays[mk]; monthAvail[mk]={};
+    members.forEach(p=>{
+      const mine=all.filter(({wd})=>!(p.gaikin||[]).includes(wd));
+      const n=mine.filter(({ds})=>availOnDate(p,ds)).length;
+      monthAvail[mk][p.id]=mine.length?n/mine.length:1;
+    });
+  }
+
+  /* 1日ずつ決める。「その月のその曜日」を直前に担当した人を、担当できるかぎり続けて置く。
+
+     担当を見直すのは、その曜日を担当できる顔ぶれが前回と変わった日だけです
+     （誰かのローテが始まった・明けた日）。顔ぶれが同じなら、そのまま同じ人が続きます。
+     見直すときも、いまの担当者が担当日数のいちばん少ない人より CONT_TOL より多くなければ
+     そのまま続けるので、関係のない曜日まで釣られて交代することはありません。
+     これにより、ローテが明けて月の途中から入れるようになった人にも、
+     その月のうちに当番が回ります。 */
+  const lastOf={}, lastSig={};
+  for(const {ds,y,m,wd} of allDays){
+    const mk=`${y}-${m}`, key=`${mk}-${wd}`;
+    const cands=members.filter(p=>!(p.gaikin||[]).includes(wd)&&availOnDate(p,ds));
+    if(cands.length===0){ sched[ds]=''; blank++; continue; }
+    const sig=cands.map(p=>p.id).sort().join(',');   // その日その曜日を担当できる顔ぶれ
+    const score=p=>st.load[p.id]+(monthCnt[mk][p.id]||0)*0.3
+                  +monthAvail[mk][p.id]*0.2+tieBreak(ds,p.id);
+    const prev=cands.find(p=>p.id===lastOf[key]);
+    let p=null;
+    if(prev&&feasible(prev,[ds],true,true)){
+      const min=Math.min(...cands.map(q=>st.load[q.id]));
+      if(sig===lastSig[key]||st.load[prev.id]-min<=CONT_TOL)p=prev;
     }
+    if(!p)p=pick(cands,[ds],score);
+    assign(p.id,ds);
+    if(p.id!==lastOf[key])monthCnt[mk][p.id]=(monthCnt[mk][p.id]||0)+1;
+    lastOf[key]=p.id; lastSig[key]=sig;
   }
 
   /* ---- 担当日数の偏りをならす ----
@@ -1107,13 +1165,18 @@ function generate(){
     }
     return out;
   }
-  const ids=members.map(p=>p.id);
-  for(let t=0;t<400;t++){
-    const sorted=ids.slice().sort((a,b)=>st.load[a]-st.load[b]);
-    if(st.load[sorted[sorted.length-1]]-st.load[sorted[0]]<=BALANCE_TOL)break;
-    const bs=blocks();
-    let done=false;
-    pairs:
+  /* id の枠を「手放してもらってよい順」に並べる。まとまりの大きい枠が先。
+     relax=false のときは、ローテで月の一部しか空いていない月の枠を候補から除きます。
+     そこを取り上げると、その人はその月にまったく入れなくなってしまうためです。 */
+  function giveOrder(bs,id,relax){
+    const av=b=>{ const [y,m]=b.dates[0].split('-'); return monthAvail[`${+y}-${+m}`][id]; };
+    return bs.filter(b=>b.id===id&&(relax||av(b)>=1))
+             .sort((a,b)=>b.dates.length-a.dates.length);
+  }
+  /* 1回ぶんのならし。relax=false のあいだは「ローテで月の一部しか空いていない月」の枠に手を付けません
+     （そこを取り上げると、その人はその月にまったく入れなくなるため）。
+     それでは1回も動かせなかったときだけ relax=true でもう一度探します。 */
+  function balanceOnce(sorted,bs,relax){
     for(let h=sorted.length-1;h>0;h--){
       for(let l=0;l<h;l++){
         const hi=sorted[h], lo=sorted[l], diff=st.load[hi]-st.load[lo];
@@ -1121,34 +1184,39 @@ function generate(){
         const hp=person(hi), lp=person(lo);
         if(!hp||!lp)continue;
         // (1) 多い人の枠をそのまま渡す（差が縮む大きさのものだけ）
-        for(const b of bs){
-          if(b.id!==hi||b.dates.length>=diff)continue;
+        for(const b of giveOrder(bs,hi,relax).filter(b=>b.dates.length<diff)){
           if(!checkTake(lp,b.dates,null))continue;
-          transfer(b.dates,hi,lo); done=true; break pairs;
+          transfer(b.dates,hi,lo); return true;
         }
         // (2) 渡せない場合は、大きい枠と小さい枠を交換する
-        for(const a of bs){
-          if(a.id!==hi)continue;
-          for(const b of bs){
-            if(b.id!==lo)continue;
+        for(const a of giveOrder(bs,hi,relax)){
+          for(const b of giveOrder(bs,lo,relax)){
             const gap=a.dates.length-b.dates.length;
             if(gap<=0||gap>=diff)continue;
             if(!checkTake(lp,a.dates,b.dates))continue;
             if(!checkTake(hp,b.dates,a.dates))continue;
-            transfer(a.dates,hi,lo); transfer(b.dates,lo,hi); done=true; break pairs;
+            transfer(a.dates,hi,lo); transfer(b.dates,lo,hi); return true;
           }
         }
-        // (3) 枠のやりとりで詰められない分は、枠の最終日だけを1日渡す
-        //     （その月の途中で1回交代が増えるかわりに、日数がきっちりそろう）
-        const hb=bs.filter(b=>b.id===hi&&b.dates.length>=2)
-                   .sort((a,b)=>b.dates.length-a.dates.length);
-        for(const b of hb){
-          const ds=b.dates[b.dates.length-1];
-          if(!checkTake(lp,[ds],null))continue;
-          transfer([ds],hi,lo); done=true; break pairs;
+        // (3) 枠のやりとりで詰められない分は、1日だけ渡す
+        //     （その月の途中で交代が増えるかわりに、日数がきっちりそろう）
+        //     渡す日は、交代の増える回数が少ない順に、枠の終わり・始まり・途中の順で探す。
+        for(const b of giveOrder(bs,hi,relax).filter(b=>b.dates.length>=2)){
+          const order=[b.dates[b.dates.length-1],b.dates[0],...b.dates.slice(1,-1).reverse()];
+          const ds=order.find(d=>checkTake(lp,[d],null));
+          if(!ds)continue;
+          transfer([ds],hi,lo); return true;
         }
       }
     }
+    return false;
+  }
+  const ids=members.map(p=>p.id);
+  for(let t=0;t<400;t++){
+    const sorted=ids.slice().sort((a,b)=>st.load[a]-st.load[b]);
+    if(st.load[sorted[sorted.length-1]]-st.load[sorted[0]]<=BALANCE_TOL)break;
+    const bs=blocks();
+    const done=balanceOnce(sorted,bs,false)||balanceOnce(sorted,bs,true);
     if(!done)break;
   }
 
@@ -1156,9 +1224,9 @@ function generate(){
   saveData(); renderSchedule();
 
   const msg=[];
-  if(back2>0)msg.push(`・担当できる人が足りず、2日連続になった枠が ${back2} 件あります。`);
-  if(over>0)msg.push(`・担当できる人が足りず、週3回になった枠が ${over} 件あります。`);
-  if(blank>0)msg.push(`・担当できる人がいないため、未割当（空欄）にした枠が ${blank} 件あります。`);
+  if(back2>0)msg.push(`・担当できる人が足りず、2日連続になった日が ${back2} 日あります。`);
+  if(over>0)msg.push(`・担当できる人が足りず、週3回になった日が ${over} 日あります。`);
+  if(blank>0)msg.push(`・担当できる人がいないため、未割当（空欄）にした日が ${blank} 日あります。`);
   if(msg.length)alert('自動作成しました。\n\n'+msg.join('\n')+'\n\n月表示から手動で調整できます。');
 }
 
@@ -1192,6 +1260,7 @@ function renderRules(){
   document.getElementById('rCap').textContent=WEEK_CAP;
   document.querySelectorAll('.rCap2').forEach(e=>e.textContent=WEEK_CAP);
   document.getElementById('rTol').textContent=BALANCE_TOL;
+  document.getElementById('rCont').textContent=CONT_TOL;
   const gs=data.genStart||{};
   const lines=Object.keys(gs).map(Number).filter(fy=>gs[fy]&&gs[fy]!==4).sort()
     .map(fy=>`${fy}年度は${gs[fy]}月から`);
