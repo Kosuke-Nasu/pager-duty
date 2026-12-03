@@ -214,6 +214,8 @@
   .fybar{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;padding:9px 16px}
   .fybar>div{flex:0 0 auto;display:flex;align-items:center;gap:10px}
   .fybar label.f{margin-bottom:0;white-space:nowrap}
+  .gtoday{display:flex;align-items:center;flex-wrap:wrap;gap:6px 20px;padding:10px 16px}
+  .gtoday b{color:var(--navy)}
   .cardhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
   .cardhead h2{margin-bottom:0}
   /* 初めて使う人向けの説明（タブ先頭の一言・カード内の補足・「はじめての方へ」） */
@@ -613,6 +615,8 @@
     <textarea id="gRiskMsg" readonly aria-label="先生方への共有文" style="min-height:96px"></textarea>
     <div style="margin-top:8px"><button class="btn g sm" id="gRiskCopy" onclick="gCopyRisk()">共有文をコピー</button></div>
   </div>
+
+  <div class="card gtoday" id="gToday"></div>
 
   <div class="card">
     <h2>全体表（誰がどのローテで、いつ休みか）</h2>
@@ -3226,6 +3230,16 @@ function renderGrid(){
     return h+'</tbody></table></div></section>';
   }).join('');
   renderGRisk();
+  renderGToday();
+}
+/* 今日（土日・祝日なら次の平日）の日中ピッチ・オンコール担当を1行で出す */
+function renderGToday(){
+  const el=document.getElementById('gToday'); if(!el)return;
+  const t=todayDs(), n=new Date(); let ds=t;
+  for(let i=0;i<14&&!isDutyDay(ds);i++){ n.setDate(n.getDate()+1); ds=k(n.getFullYear(),n.getMonth()+1,n.getDate()); }
+  const who=id=>id?`<span class="dot" style="background:${pColor(id)}"></span>${esc(pName(id))}`:'<span class="muted">未定</span>';
+  el.innerHTML=`<b>${ds===t?'今日':'次の平日'} ${dsLabel(ds)}</b>`
+    +`<span>日中ピッチ：${who(dutyOn(ds))}</span><span>オンコール：${who(ocOn(ds))}</span>`;
 }
 /* 今日から年度末までの、人数が下限を下回る日（今年度以外は年度全体） */
 function renderGRisk(){
