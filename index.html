@@ -265,7 +265,7 @@
   <button id="tabA" class="on" onclick="showTab('a')">全体表</button>
   <button id="tabS" onclick="showTab('s')">日中ピッチ</button>
   <button id="tabO" onclick="showTab('o')">オンコール</button>
-  <button id="tabL" onclick="showTab('l')">休み</button>
+  <button id="tabL" onclick="showTab('l')">休み・代役登録</button>
   <button id="tabM" onclick="showTab('m')">メンバー登録</button>
   <button id="tabF" onclick="showTab('f')">フェロー部屋</button>
   <button id="tabR" onclick="showTab('r')">ルール</button>
@@ -276,7 +276,7 @@
     <summary>はじめての方へ（このアプリの使いかた）</summary>
     <h3>やりたいことから探す</h3>
     <ul>
-      <li><span class="s">休みを取る・不在になる →</span> <span class="s"><a href="#" onclick="showTab('l');return false">休み</a>タブで登録します（代役もその場で決められます）。</span></li>
+      <li><span class="s">休みを取る・不在になる →</span> <span class="s"><a href="#" onclick="showTab('l');return false">休み・代役登録</a>タブで登録します（代役もその場で決められます）。</span></li>
       <li><span class="s">自分の当番の日を確認する →</span> <span class="s"><a href="#" onclick="showTab('s');return false">日中ピッチ</a>・<a href="#" onclick="showTab('o');return false">オンコール</a>タブのカレンダーを見ます。</span></li>
       <li><span class="s">誰がいつ休みか、人数が足りているかを見る →</span> <span class="s"><a href="#" onclick="showTab('a');return false">全体表</a>タブを見ます。</span></li>
       <li><span class="s">急に当番を代わってほしい →</span> <span class="s">日中ピッチ・オンコールタブの「代役ルーレット」を使います。</span></li>
@@ -286,7 +286,7 @@
       <li><span class="s"><b>全体表</b>：</span><span class="s">全員のローテ・休み・当番を1枚で確認する画面です（見るだけ）。</span></li>
       <li><span class="s"><b>日中ピッチ</b>：</span><span class="s">日中のピッチ当番表です。確認・変更・代役決めができます。</span></li>
       <li><span class="s"><b>オンコール</b>：</span><span class="s">オンコール当番表です。確認・変更・代役決めができます。</span></li>
-      <li><span class="s"><b>休み</b>：</span><span class="s">休みの登録と取り消しをします。</span></li>
+      <li><span class="s"><b>休み・代役登録</b>：</span><span class="s">休みの登録と取り消しをします。</span></li>
       <li><span class="s"><b>メンバー登録</b>：</span><span class="s">メンバーの追加や、外勤日・ローテ期間の設定をします（おもに管理する人が使います）。</span></li>
       <li><span class="s"><b>フェロー部屋</b>：</span><span class="s">掃除当番などの部屋の決まりごとです。</span></li>
       <li><span class="s"><b>ルール</b>：</span><span class="s">当番表の作りかたと、各機能の詳しい説明です。</span></li>
@@ -369,7 +369,7 @@
 
 <!-- ============ 当番表（最初に表示するタブ） ============ -->
 <main id="pageS" style="display:none">
-  <p class="lead noprint"><span class="s">日中のピッチ当番表です。</span><span class="s">カレンダーで担当を確認でき、日付をタップすると変更できます。</span><span class="s">休みを取るときは、先に<a href="#" onclick="showTab('l');return false">休みタブ</a>で登録してください（代役もそこで決められます）。</span></p>
+  <p class="lead noprint"><span class="s">日中のピッチ当番表です。</span><span class="s">カレンダーで担当を確認でき、日付をタップすると変更できます。</span><span class="s">休みを取るときは、先に<a href="#" onclick="showTab('l');return false">休み・代役登録タブ</a>で登録してください（代役もそこで決められます）。</span></p>
   <div class="card fybar">
     <div>
       <label class="f">年度（4月〜翌3月）</label>
@@ -401,7 +401,7 @@
 
   <div class="card">
     <h2>代役ルーレット（急な休み・長期の不在）</h2>
-    <p class="hint"><span class="s">休む人と期間を選んで「ルーレットを回す」を押すと、その期間のピッチ当番の代役をランダムに選びます。</span><span class="s">結果を確かめて「この結果を反映する」を押すまでは、当番表は変わりません。</span><span class="s">休みの登録とあわせて決めるときは、休みタブからの入力が便利です。</span></p>
+    <p class="hint"><span class="s">休む人と期間を選んで「ルーレットを回す」を押すと、その期間のピッチ当番の代役をランダムに選びます。</span><span class="s">結果を確かめて「この結果を反映する」を押すまでは、当番表は変わりません。</span><span class="s">休みの登録とあわせて決めるときは、休み・代役登録タブからの入力が便利です。</span></p>
     <div class="row" style="margin-bottom:8px">
       <div style="flex:0;min-width:150px">
         <label class="f">開始日</label>
@@ -440,7 +440,7 @@
       <h2>代役ルーレットの履歴</h2>
       <button class="btn d sm" onclick="clearLog('rl')">履歴をすべて消す</button>
     </div>
-    <p class="hint"><span class="s">ルーレットや休みタブで入れた代役の記録です。</span><span class="s">いつ・誰が・誰に代わったかをあとから確認できます。</span></p>
+    <p class="hint"><span class="s">ルーレットや休み・代役登録タブで入れた代役の記録です。</span><span class="s">いつ・誰が・誰に代わったかをあとから確認できます。</span></p>
     <div class="tblwrap">
     <table>
       <thead><tr><th style="white-space:nowrap">使用日時</th><th style="white-space:nowrap">対象期間</th><th>休む人</th><th>要件</th><th>交代の内容</th><th></th></tr></thead>
@@ -598,7 +598,7 @@
 
 <!-- ============ 全体表 ============ -->
 <main id="pageA">
-  <p class="lead"><span class="s">全員のローテ・休み・当番を1枚で確認する画面です。</span><span class="s">ここでは編集はできません（休みは<a href="#" onclick="showTab('l');return false">休みタブ</a>、当番は日中ピッチ・オンコールタブで変更します）。</span></p>
+  <p class="lead"><span class="s">全員のローテ・休み・当番を1枚で確認する画面です。</span><span class="s">ここでは編集はできません（休みは<a href="#" onclick="showTab('l');return false">休み・代役登録タブ</a>、当番は日中ピッチ・オンコールタブで変更します）。</span></p>
   <div class="card fybar">
     <div>
       <label class="f">年度（4月〜翌3月）</label>
@@ -631,7 +631,7 @@
     </div>
     <div class="months gjump" id="gJump"></div>
     <div id="gStack"></div>
-    <p class="muted" style="margin-top:8px">休みの登録は「休み」タブで行います。赤枠の P・O は、休み中の人が担当のままの日です。白い行は「人数に数える」のチェックが無い人です。</p>
+    <p class="muted" style="margin-top:8px">休みの登録は「休み・代役登録」タブで行います。赤枠の P・O は、休み中の人が担当のままの日です。白い行は「人数に数える」のチェックが無い人です。</p>
   </div>
 </main>
 
@@ -786,7 +786,7 @@
         <tr><th>感染制御部ローテ</th><td>登録したすべての期間中は当番を入れません。</td></tr>
         <tr><th>細菌検査室ローテ</th><td>登録した期間中は当番を入れません。</td></tr>
         <tr><th>当番対象</th><td>メンバー一覧で「ピッチ担当」にチェックの無い人には割り当てません。</td></tr>
-        <tr><th>休み</th><td>休みタブに登録した日（半休を含む）には当番を入れません。</td></tr>
+        <tr><th>休み</th><td>休み・代役登録タブに登録した日（半休を含む）には当番を入れません。</td></tr>
       </table>
     </div>
     <p>条件を満たす人が1人もいない日は<b>未割当（空欄）</b>にして、作成後にその件数をお知らせします。</p>
@@ -947,7 +947,7 @@
 
     <h3>14. 休みと配置人数</h3>
     <ul>
-      <li>休みは<b>休みタブ</b>に登録します（終日・午前休・午後休）。学会・見学・出張なども、不在になる日は休みとして入れてください。理由は<b>私用・冠婚葬祭・東京都研修・学会・その他</b>から選びます（詳しい内容は入力しません）。</li>
+      <li>休みは<b>休み・代役登録タブ</b>に登録します（終日・午前休・午後休）。学会・見学・出張なども、不在になる日は休みとして入れてください。理由は<b>私用・冠婚葬祭・東京都研修・学会・その他</b>から選びます（詳しい内容は入力しません）。</li>
       <li>登録した休みは、ピッチの自動作成と代役ルーレットの候補から自動で外れます（ピッチは半休の日も外し、オンコールは終日の休みだけ外します）。</li>
       <li>入力は<b>①休みを入力 → ②ピッチの代役 → ③オンコールの代役 → ④臨床の代理 → ⑤確認して登録</b>の順です。該当する日が無い手順は自動で飛ばします。⑤で登録を押すまでは何も保存されません。</li>
       <li><b>臨床の代理</b>：臨床チームの人が休む日は、ASP・IPC／細菌検査室ローテ中の人を代理に立てられます（外勤・休みの人は候補に出ません）。代理の人は、その日（半休なら休みの側の半日）<b>臨床チームの人数に数え</b>、もとのチームからは1人減ります。全体表では「代」の印が付きます。代理をやめるときは、休みを取り消して登録し直してください。</li>
@@ -1048,7 +1048,7 @@ const FIREBASE_CONFIG = {
      ocEx:      { "2026-08-12": "personId" },
      rlLog: [{at,from,to,who,reason,days:[{d,f,t}]}],
      ocLog: [ 同上 ],
-     leaves: [{id, pid, s:"2026-12-14", e:"2026-12-16", part:"all"|"am"|"pm", reason:"私用"}]  休みの台帳（休みタブ）
+     leaves: [{id, pid, s:"2026-12-14", e:"2026-12-16", part:"all"|"am"|"pm", reason:"私用"}]  休みの台帳（休み・代役登録タブ）
      rev:   12   保存のたびに1つ増える通し番号（同時編集対策。saveData を参照）
    }
    ics = 感染制御部ローテの期間(複数可)。旧形式の ic1/ic2 は読み込み時に変換します。
@@ -2716,7 +2716,7 @@ function closeModal(){ document.getElementById('ovl').classList.remove('show'); 
 /* ================= 休みと配置人数 =================
    data.leaves = [{id, pid, s, e, part, reason}]   part: 'all'=終日, 'am'=午前休, 'pm'=午後休
      reason は LEAVE_REASONS のどれか（理由を選ぶ欄ができる前に登録した休みには無い）。
-   ・休みは休みタブで登録する。ピッチの自動作成・代役ルーレットの候補から自動で外れる
+   ・休みは休み・代役登録タブで登録する。ピッチの自動作成・代役ルーレットの候補から自動で外れる
      （ピッチは半休の日も外す。オンコールは終日の休みだけ外す）。
    ・配置人数は、メンバー登録で「人数に数える」にチェックのある人を、午前・午後別々に数える。
      細菌検査室ローテ中→細菌検査室、感染制御部ローテ中→ASP・IPC、それ以外→臨床チーム。
@@ -2740,7 +2740,7 @@ function teamOf(p,ds){
   return 'cli';
 }
 /* ---- 臨床の代理 ----
-   臨床チームの人が休む日に、ASP・IPC／細菌検査室ローテ中の人を代理に立てられる（休みタブの手順④）。
+   臨床チームの人が休む日に、ASP・IPC／細菌検査室ローテ中の人を代理に立てられる（休み・代役登録タブの手順④）。
    休みに l.dep=[{d,t}]（d=日付, t=代理の人）として記録し、代理の人はその日（半休なら休みの側の半日だけ）
    臨床チームの人数に数える。休みを取り消すと代理も一緒に消える。 */
 const isCliStaff=(pid,ds)=>{ const p=data.people.find(x=>x.id===pid); return !!p&&p.staff!==false&&teamOf(p,ds)==='cli'; };
@@ -2800,7 +2800,7 @@ function leaveNote(id,ds){
   return lp==='all'?'<div class="out">休み中!</div>':(lp?`<div class="half">${PART_NAME[lp]}</div>`:'');
 }
 
-/* ---- 休みタブ ----
+/* ---- 休み・代役登録タブ ----
    休みは「①休みを入力 → ②ピッチの代役 → ③オンコールの代役 → ④臨床の代理 → ⑤確認して登録」の順に入力する。
    ⑤で登録を押すまでは何も保存しない（休み・代役・交換を1回の保存でまとめて書き込む）。
    休みには、そのとき入れた代役を記録しておく（取り消したときに、もとの担当へ戻すため）。
@@ -3082,7 +3082,7 @@ function lwCommit(){
   [['rl',pl],['oc',ol]].forEach(([kind,days])=>{
     if(!days.length)return;
     const a=logArr(kind);
-    a.unshift({at:now,from:l.s,to:l.e,who:me,reason:'休みタブから登録',days});
+    a.unshift({at:now,from:l.s,to:l.e,who:me,reason:'休み・代役登録タブから登録',days});
     if(a.length>LOG_MAX)a.length=LOG_MAX;
   });
   // 前年度より前に終わった休みは消す（データの容量対策）
