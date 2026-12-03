@@ -823,7 +823,8 @@ const FIREBASE_CONFIG = {
      oncall:    { "2026": { "2026-8": {1:personId,...,5:personId, pin:[3]} } },
      ocEx:      { "2026-08-12": "personId" },
      rlLog: [{at,from,to,who,reason,days:[{d,f,t}]}],
-     ocLog: [ 同上 ]
+     ocLog: [ 同上 ],
+     rev:   12   保存のたびに1つ増える通し番号（同時編集対策。saveData を参照）
    }
    ics = 感染制御部ローテの期間(複数可)。旧形式の ic1/ic2 は読み込み時に変換します。
    genStart = 年度ごとの「作成を始める月」。年度の途中から始める場合に使い、
@@ -841,7 +842,6 @@ const WD=['日','月','火','水','木','金','土'];
 const CAL_ORDER=[1,2,3,4,5];   // カレンダーの列（月〜金のみ。土日は表示しない）
 let data={people:[],schedules:{},ocEx:{},rlLog:[],ocLog:[]};
 let curFy, curMonth, modalCtx=null;
-let db=null, docRef=null, lastSavedJson='';
 const configured = !String(FIREBASE_CONFIG.apiKey).includes('ここに');
 
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -866,7 +866,120 @@ function migrate(d){
   return d;
 }
 
+/* ================= 保存（同時編集対策） =================
+   データは Firebase 上の1つの書類（pitchduty/main の json）に丸ごと入っています。
+   以前は「手元のデータで丸ごと上書き」していたため、古い画面のまま保存した人が、
+   ほかの人の変更を消してしまうことがありました。いまは次の手順で保存します。
+     1. 前回 Firebase とそろえた時点の内容（base）と手元（data）を比べ、
+        「自分が変えた部分」だけを取り出す（diff）
+     2. Firebase の最新の内容を読み直し、そこに自分の変更だけを当てて書き戻す。
+        読み直しと書き戻しは「トランザクション」（読みと書きを一続きで行い、
+        途中でほかの人が書いたら自動でやり直す Firebase の機能）で行う
+     3. 自分が変えた部分を、ほかの人が先に別の内容へ変えていたら、上書きせずに止めて知らせる
+   日付ごと・曜日ごとに比べるので、別々の日付や別々の月の変更はどちらも残ります。
+   メンバー（people）は id、代役ルーレットの履歴（rlLog / ocLog）は at を目印に1件ずつ比べます。
+   rev は保存のたびに1つ増える通し番号で、届いた更新が古いか新しいかの判定に使います。 */
+let db=null, docRef=null, FS=null, lastSavedJson='';
+let base=null;                       // 最後に Firebase とそろえた時点の内容
+let saveChain=Promise.resolve();     // 保存は1件ずつ順番に行う
+let saving=0, pendingRemote=null, retryTimer=null;
+
+const clone=o=>JSON.parse(JSON.stringify(o));
+const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+/* 中身が同じか（キーの並び順は問わない） */
+function same(a,b){
+  if(a===b)return true;
+  if(Array.isArray(a))return Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>same(v,b[i]));
+  if(isObj(a)&&isObj(b)){
+    const ka=Object.keys(a).filter(k=>a[k]!==undefined), kb=Object.keys(b).filter(k=>b[k]!==undefined);
+    return ka.length===kb.length&&ka.every(k=>same(a[k],b[k]));
+  }
+  return false;
+}
+/* 配列を1件ずつ比べられるか。要素がすべて id（または at）を持つなら、それを目印にする */
+function keyOf(a,b){
+  const all=[...a,...b];
+  if(!all.length)return null;
+  if(all.every(e=>isObj(e)&&typeof e.id==='string'))return 'id';
+  if(all.every(e=>isObj(e)&&typeof e.at==='number'))return 'at';
+  return null;
+}
+/* a→b で変わった部分の一覧。path は場所（文字列＝キー、{k,v}＝目印付き配列の1件） */
+function diff(a,b,path=[],ops=[]){
+  if(same(a,b))return ops;
+  if(isObj(a)&&isObj(b)){
+    new Set([...Object.keys(a),...Object.keys(b)]).forEach(k=>diff(a[k],b[k],[...path,k],ops));
+    return ops;
+  }
+  const kk=Array.isArray(a)&&Array.isArray(b)?keyOf(a,b):null;
+  if(kk){
+    const ma=new Map(a.map(e=>[e[kk],e])), mb=new Map(b.map(e=>[e[kk],e]));
+    new Set([...ma.keys(),...mb.keys()]).forEach(v=>diff(ma.get(v),mb.get(v),[...path,{k:kk,v}],ops));
+    return ops;
+  }
+  ops.push({path,before:a===undefined?undefined:clone(a),after:b===undefined?undefined:clone(b)});
+  return ops;
+}
+function getAt(root,path){
+  let cur=root;
+  for(const seg of path){
+    if(typeof seg==='string')cur=isObj(cur)?cur[seg]:undefined;
+    else cur=Array.isArray(cur)?cur.find(e=>isObj(e)&&e[seg.k]===seg.v):undefined;
+    if(cur===undefined)return undefined;
+  }
+  return cur;
+}
+function setAt(root,path,val){
+  let cur=root;
+  for(let i=0;i<path.length-1;i++){
+    const seg=path[i];
+    let child=typeof seg==='string'?cur[seg]:cur.find(e=>isObj(e)&&e[seg.k]===seg.v);
+    if(child===undefined||child===null){
+      if(val===undefined||typeof seg!=='string')return;   // 消す対象が無い／元の項目ごと消えている
+      child=typeof path[i+1]==='string'?{}:[];
+      cur[seg]=child;
+    }
+    cur=child;
+  }
+  const last=path[path.length-1];
+  if(typeof last==='string'){ if(val===undefined)delete cur[last]; else cur[last]=val; return; }
+  const i=cur.findIndex(e=>isObj(e)&&e[last.k]===last.v);
+  if(val===undefined){ if(i>=0)cur.splice(i,1); return; }
+  if(i>=0)cur[i]=val;
+  else if(last.k==='at'){ const j=cur.findIndex(e=>e.at<val.at); cur.splice(j<0?cur.length:j,0,val); }  // 履歴は新しい順
+  else cur.push(val);
+}
+/* 変更を当てる。strict のときは、変更前の内容が食い違う箇所（＝ほかの人が先に変えた箇所）を返す */
+function applyOps(target,ops,strict){
+  const bad=[];
+  for(const op of ops){
+    const now=getAt(target,op.path);
+    if(same(now,op.after))continue;                       // すでに同じ内容になっている
+    if(strict&&!same(now,op.before)){ bad.push(op); continue; }
+    setAt(target,op.path,op.after===undefined?undefined:clone(op.after));
+  }
+  return bad;
+}
+/* 食い違った箇所を、利用者に分かる言葉にする */
+function opLabel(op){
+  const p=op.path.map(x=>typeof x==='string'?x:x.v);
+  if(p[0]==='schedules'&&p[2])return `${dsLabel(p[2])}のピッチ当番`;
+  if(p[0]==='schedules')return `${p[1]}年度のピッチ当番表`;
+  if(p[0]==='ocEx'&&p[1])return `${dsLabel(p[1])}のオンコール（その日だけの担当）`;
+  if(p[0]==='oncall'&&p[2]){ const [y,m]=p[2].split('-'); return `${y}年${m}月のオンコール`; }
+  if(p[0]==='oncall')return 'オンコール表';
+  if(p[0]==='people')return 'メンバー登録';
+  if(p[0]==='rlLog'||p[0]==='ocLog')return '代役ルーレットの履歴';
+  if(p[0]==='genStart')return '作成を始める月';
+  if(p[0]==='ocTo')return '秘書への連絡の宛名';
+  return 'データ';
+}
+const modalOpen=()=>['ovl','ovlO','ovlD'].some(id=>{
+  const el=document.getElementById(id); return el&&el.classList.contains('show');
+});
+
 async function initStore(){
+  base=clone(data);
   if(!configured){
     document.getElementById('setupBanner').style.display='block';
     setSync('お試しモード（保存されません）');
@@ -874,6 +987,7 @@ async function initStore(){
   }
   const {initializeApp}=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
   const fs=await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  FS=fs;
   const app=initializeApp(FIREBASE_CONFIG);
   db=fs.getFirestore(app);
   docRef=fs.doc(db,'pitchduty','main');
@@ -881,30 +995,84 @@ async function initStore(){
   try{
     const snap=await fs.getDoc(docRef);
     if(snap.exists()&&snap.data().json){ data=migrate(JSON.parse(snap.data().json)); lastSavedJson=snap.data().json; }
+    base=clone(data);
     setSync('共有データ 読み込み済み');
   }catch(e){ setSync('読み込みエラー: '+e.code); }
   // ほかの端末の変更をリアルタイムに反映
-  fs.onSnapshot(docRef,snap=>{
-    if(!snap.exists())return;
-    const remote=snap.data().json;
-    if(remote&&remote!==lastSavedJson){
-      data=migrate(JSON.parse(remote)); lastSavedJson=remote;
-      if(!document.getElementById('ovl').classList.contains('show')
-        &&!document.getElementById('ovlO').classList.contains('show')
-        &&!document.getElementById('ovlD').classList.contains('show')) renderAll();
-      setSync('更新を反映 '+new Date().toLocaleTimeString('ja-JP'));
-    }
-  });
-  window._fsSetDoc=fs.setDoc;
+  fs.onSnapshot(docRef,onRemote);
 }
-async function saveData(){
+function onRemote(snap){
+  if(!snap.exists())return;
+  const json=snap.data().json;
+  if(!json||json===lastSavedJson)return;
+  if(saving>0){ pendingRemote=json; return; }    // 保存の途中。終わってから合わせる
+  takeRemote(json);
+}
+/* 届いた最新の内容を手元に取り込む。まだ保存していない自分の変更があれば、その上に当て直す */
+function takeRemote(json){
+  const r=migrate(JSON.parse(json));
+  const newer=(r.rev||0)>(base.rev||0);
+  const sameRevButChanged=(r.rev||0)===(base.rev||0)&&saving===0;   // 古い版のアプリからの保存
+  if(!newer&&!sameRevButChanged)return;                            // 古い更新が遅れて届いた
+  const pending=diff(base,data);
+  const next=clone(r); applyOps(next,pending,false);
+  base=r; data=next; lastSavedJson=json;
+  if(!modalOpen())renderAll();
+  setSync('更新を反映 '+new Date().toLocaleTimeString('ja-JP'));
+  if(pending.length)saveData();
+}
+function saveData(){
+  saving++;
+  saveChain=saveChain.then(doSave).catch(e=>console.error(e)).then(()=>{
+    saving--;
+    if(saving===0&&pendingRemote){ const j=pendingRemote; pendingRemote=null; takeRemote(j); }
+  });
+  return saveChain;
+}
+async function doSave(){
   if(!configured){ setSync('お試しモード（保存されません）'); return; }
+  const start=clone(data);
+  const ops=diff(base,start);
+  if(!ops.length)return;                      // 変えたところが無い
+  setSync('保存中…');
+  let res;
   try{
-    const json=JSON.stringify(data);
-    await window._fsSetDoc(docRef,{json,updatedAt:Date.now()});
-    lastSavedJson=json;
-    setSync('保存済み '+new Date().toLocaleTimeString('ja-JP'));
-  }catch(e){ setSync('保存エラー: '+(e.code||e.message)); }
+    res=await FS.runTransaction(db,async tx=>{
+      const snap=await tx.get(docRef);
+      const remote=(snap.exists()&&snap.data().json)?migrate(JSON.parse(snap.data().json)):migrate({});
+      const work=clone(remote);
+      const bad=applyOps(work,ops,true);
+      if(bad.length)return {bad,remote};      // 食い違いがあれば何も書かない
+      work.rev=(remote.rev||0)+1;
+      const json=JSON.stringify(work);
+      tx.set(docRef,{json,updatedAt:Date.now()});
+      return {json,merged:work};
+    });
+  }catch(e){
+    // 通信が切れているときなど。手元の変更は残しておき、少し待ってやり直す
+    setSync('保存エラー: '+(e.code||e.message)+'（自動でやり直します）');
+    clearTimeout(retryTimer); retryTimer=setTimeout(saveData,8000);
+    return;
+  }
+  clearTimeout(retryTimer);
+  if(res.bad){
+    // ほかの人が先に同じところを変えていた。上書きせず、最新の内容に入れ替える
+    base=res.remote; data=clone(res.remote); lastSavedJson=JSON.stringify(res.remote);
+    renderAll();
+    setSync('保存できませんでした（最新の内容を表示中）');
+    alert(`保存できませんでした。\n\n`
+      +`あなたがこの画面を開いたあとに、ほかの人が「${opLabel(res.bad[0])}」を先に変更していました。\n`
+      +`その変更を消さないよう、あなたの今回の操作は取り消して、最新の内容を表示しています。\n\n`
+      +`内容を確かめてから、必要ならもう一度操作してください。`);
+    return;
+  }
+  // 保存中に手元でさらに変えた分は残し、ほかの人の変更も取り込む
+  const later=diff(start,data);
+  const next=clone(res.merged); applyOps(next,later,false);
+  const others=!same(next,data);
+  base=res.merged; data=next; lastSavedJson=res.json;
+  if(others&&!modalOpen())renderAll();
+  setSync('保存済み '+new Date().toLocaleTimeString('ja-JP'));
 }
 
 /* ================= 祝日計算 ================= */
