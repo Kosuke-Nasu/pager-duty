@@ -581,7 +581,7 @@
 <!-- ============ 休み ============ -->
 <main id="pageL" style="display:none">
   <div class="note">
-    <b>休みの理由は入力しないでください。</b>入力内容はこのページのURLを知っている人全員が見られます。
+    <b>休みの理由は、区分を選ぶだけです（詳しい内容は入力しません）。</b>入力内容はこのページのURLを知っている人全員が見られます。
     学会・見学・出張なども、不在になる日は休みとして登録してください。
   </div>
 
@@ -608,6 +608,10 @@
           <option value="all">終日</option><option value="am">午前休</option><option value="pm">午後休</option>
         </select>
       </div>
+      <div style="flex:0;min-width:140px">
+        <label class="f" for="lvReason">理由</label>
+        <select id="lvReason"></select>
+      </div>
     </div>
     <div id="lvCheck"></div>
     <div class="row" style="margin-bottom:0">
@@ -624,7 +628,7 @@
     </div>
     <div class="tblwrap">
     <table>
-      <thead><tr><th>名前</th><th>期間</th><th>区分</th><th>ピッチ当番</th><th>オンコール</th><th></th></tr></thead>
+      <thead><tr><th>名前</th><th>期間</th><th>区分</th><th>理由</th><th>ピッチ当番</th><th>オンコール</th><th></th></tr></thead>
       <tbody id="lvBody"></tbody>
     </table>
     </div>
@@ -883,7 +887,7 @@
 
     <h3>14. 休みと配置人数</h3>
     <ul>
-      <li>休みは<b>休みタブ</b>に登録します（終日・午前休・午後休）。学会・見学・出張なども、不在になる日は休みとして入れてください。<b>理由は入れないでください</b>。</li>
+      <li>休みは<b>休みタブ</b>に登録します（終日・午前休・午後休）。学会・見学・出張なども、不在になる日は休みとして入れてください。理由は<b>私用・冠婚葬祭・東京都研修・学会・その他</b>から選びます（詳しい内容は入力しません）。</li>
       <li>登録した休みは、ピッチの自動作成と代役ルーレットの候補から自動で外れます（ピッチは半休の日も外し、オンコールは終日の休みだけ外します）。</li>
       <li>入力は<b>①休みを入力 → ②ピッチの代役 → ③オンコールの代役 → ④確認して登録</b>の順です。該当する当番が無い手順は自動で飛ばします。④で登録を押すまでは何も保存されません。</li>
       <li>代役は日ごとに、指名するか「ルーレット」で決めます。その場で決めない日は<b>「あとで決める」</b>のままにでき、一覧に「未対応」と残ります（「代役を決める」から続きを入力できます）。</li>
@@ -983,7 +987,7 @@ const FIREBASE_CONFIG = {
      ocEx:      { "2026-08-12": "personId" },
      rlLog: [{at,from,to,who,reason,days:[{d,f,t}]}],
      ocLog: [ 同上 ],
-     leaves: [{id, pid, s:"2026-12-14", e:"2026-12-16", part:"all"|"am"|"pm"}]  休みの台帳（休みタブ）
+     leaves: [{id, pid, s:"2026-12-14", e:"2026-12-16", part:"all"|"am"|"pm", reason:"私用"}]  休みの台帳（休みタブ）
      rev:   12   保存のたびに1つ増える通し番号（同時編集対策。saveData を参照）
    }
    ics = 感染制御部ローテの期間(複数可)。旧形式の ic1/ic2 は読み込み時に変換します。
@@ -2648,7 +2652,8 @@ function saveModal(){
 function closeModal(){ document.getElementById('ovl').classList.remove('show'); modalCtx=null; }
 
 /* ================= 休みと配置人数 =================
-   data.leaves = [{id, pid, s, e, part}]   part: 'all'=終日, 'am'=午前休, 'pm'=午後休
+   data.leaves = [{id, pid, s, e, part, reason}]   part: 'all'=終日, 'am'=午前休, 'pm'=午後休
+     reason は LEAVE_REASONS のどれか（理由を選ぶ欄ができる前に登録した休みには無い）。
    ・休みは休みタブで登録する。ピッチの自動作成・代役ルーレットの候補から自動で外れる
      （ピッチは半休の日も外す。オンコールは終日の休みだけ外す）。
    ・配置人数は、メンバー登録で「人数に数える」にチェックのある人を、午前・午後別々に数える。
@@ -2658,6 +2663,7 @@ const MIN_STAFF={cli:2,asp:1,lab:0};   // チームごとの下限（これを�
 const TEAM_NAME={cli:'臨床チーム',asp:'ASP・IPC',lab:'細菌検査室'};
 const TEAM_SHORT={cli:'臨床',asp:'ASP',lab:'検査'};
 const PART_NAME={all:'終日',am:'午前休',pm:'午後休'};
+const LEAVE_REASONS=['私用','冠婚葬祭','東京都研修','学会','その他'];   // 休みの理由（プルダウンの選択肢）
 const leavesArr=()=>data.leaves||(data.leaves=[]);
 /* その日の休みの区分（'' / 'all' / 'am' / 'pm'）。extra=まだ登録していない休み（警告の計算用） */
 function leavePart(pid,ds,extra){
@@ -2706,11 +2712,12 @@ function leaveNote(id,ds){
      l.pitch=[{d,f,t}]      d=日付, f=もとの担当, t=代役
      l.oc   =[{d,t,prev}]   t=その日だけの担当にした人, prev=それまで入っていた「その日だけの担当」（無ければ ''） */
 let showPastLeaves=false, lwMsg='';
-let LW={step:1,leaveId:null,pid:'',s:'',e:'',part:'all',pitch:{},oc:{}};   // 入力途中の内容
-function lwNew(){ LW={step:1,leaveId:null,pid:'',s:'',e:'',part:'all',pitch:{},oc:{}}; }
+let LW={step:1,leaveId:null,pid:'',s:'',e:'',part:'all',reason:'',pitch:{},oc:{}};   // 入力途中の内容
+function lwNew(){ LW={step:1,leaveId:null,pid:'',s:'',e:'',part:'all',reason:'',pitch:{},oc:{}}; }
 function readLeaveForm(){
   const s=$v('lvFrom');
-  return {pid:$v('lvWho'), s, e:$v('lvTo')||s, part:$v('lvPart')||'all'};
+  const r=$v('lvReason');
+  return {pid:$v('lvWho'), s, e:$v('lvTo')||s, part:$v('lvPart')||'all', reason:LEAVE_REASONS.includes(r)?r:''};
 }
 function leaveProblems(f){
   if(!f.pid)return '休む人を選んでください。';
@@ -2739,7 +2746,7 @@ function newShortages(f){
 const pendPitch=f=>f.pid?leaveDays(f).filter(ds=>ds>=todayDs()&&dutyOn(ds)===f.pid):[];
 const pendOc=f=>f.pid?leaveDays(f).filter(ds=>ds>=todayDs()&&ocOn(ds)===f.pid):[];
 const listShort=(a,n=5)=>a.slice(0,n).map(dsLabel).join('、')+(a.length>n?' ほか':'');
-const partNote=f=>f.part!=='all'?'・'+PART_NAME[f.part]:'';
+const partNote=f=>(f.part!=='all'?'・'+PART_NAME[f.part]:'')+(f.reason?'・'+f.reason:'');
 
 /* ①の入力欄の下に出す確認 */
 function renderLeaveCheck(){
@@ -2833,6 +2840,7 @@ function lwNext(){
   if(LW.step===1){
     const f=readLeaveForm(), err=leaveProblems(f);
     if(err){ alert(err); return; }
+    if(!f.reason){ alert('理由を選んでください。'); return; }
     Object.assign(LW,f,{pitch:{},oc:{}});
   }
   const a=lwStepList(); LW.step=a[a.indexOf(LW.step)+1]||4;
@@ -2843,7 +2851,7 @@ function lwReset(){ lwNew(); renderLeaveWiz(); }
 /* 登録済みの休みの、まだ決めていない代役を決める */
 function lwResume(id){
   const l=leavesArr().find(x=>x.id===id); if(!l)return;
-  LW={step:1,leaveId:id,pid:l.pid,s:l.s,e:l.e,part:l.part||'all',pitch:{},oc:{}};
+  LW={step:1,leaveId:id,pid:l.pid,s:l.s,e:l.e,part:l.part||'all',reason:l.reason||'',pitch:{},oc:{}};
   LW.step=lwStepList()[0]; lwMsg='';
   renderLeaveWiz();
   const card=document.getElementById('lvWiz').closest('.card');
@@ -2861,7 +2869,7 @@ function renderLeaveWiz(){
   lwClean();
   const me=esc(pName(LW.pid)), list=lwStepList(), first=list[0]===LW.step;
   const half=LW.part!=='all';
-  let h=`<div class="alert info"><b>${me}</b>　${spanLabel(LW.s,LW.e)}${partNote(LW)}</div>`;
+  let h=`<div class="alert info"><b>${me}</b>　${spanLabel(LW.s,LW.e)}${esc(partNote(LW))}</div>`;
   const nav=(next)=>`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">`
     +(first?'':`<button class="btn g" onclick="lwBack()">戻る</button>`)
     +next+`<button class="btn g" onclick="lwReset()">やめる</button></div>`;
@@ -2926,7 +2934,7 @@ function lwCommit(){
   lwClean();
   const pd=pendPitch(LW), od=pendOc(LW);
   let l=leavesArr().find(x=>x.id===LW.leaveId);
-  if(!l){ l={id:uid(),pid:LW.pid,s:LW.s,e:LW.e,part:LW.part}; leavesArr().push(l); }
+  if(!l){ l={id:uid(),pid:LW.pid,s:LW.s,e:LW.e,part:LW.part,reason:LW.reason}; leavesArr().push(l); }
   const me=pName(l.pid), pl=[], ol=[];
   pd.forEach(d=>{
     const to=LW.pitch[d]; if(!to)return;
@@ -2963,7 +2971,7 @@ function lwCommit(){
   const id=l.id;
   lwNew();
   document.getElementById('lvFrom').value=''; document.getElementById('lvTo').value='';
-  document.getElementById('lvPart').value='all';
+  document.getElementById('lvPart').value='all'; document.getElementById('lvReason').value='';
   const done=saveData(); renderAll();
   // ほかの人の変更とぶつかって保存できなかった場合は、「登録しました」を消す
   done.then(()=>{ if(lwMsg&&!leavesArr().some(x=>x.id===id)){ lwMsg=''; renderLeaveCheck(); } });
@@ -2999,6 +3007,9 @@ function renderLeaves(){
   who.innerHTML='<option value="">選んでください</option>'
     +data.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
   if([...who.options].some(o=>o.value===keep))who.value=keep;
+  const rs=document.getElementById('lvReason');
+  if(!rs.options.length)rs.innerHTML='<option value="">選んでください</option>'
+    +LEAVE_REASONS.map(r=>`<option value="${r}">${r}</option>`).join('');
   const today=todayDs();
   const all=leavesArr().slice().sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0);
   const cur=all.filter(l=>l.e>=today), past=all.length-cur.length;
@@ -3007,7 +3018,7 @@ function renderLeaves(){
   btn.style.display=(past||showPastLeaves)?'':'none';
   btn.textContent=showPastLeaves?'過去の休みを隠す':`過去の休みも表示（${past}件）`;
   if(!list.length){
-    tb.innerHTML='<tr><td colspan="6" class="muted">これからの休みは登録されていません。</td></tr>';
+    tb.innerHTML='<tr><td colspan="7" class="muted">これからの休みは登録されていません。</td></tr>';
   }else tb.innerHTML=list.map(l=>{
     const half=l.part&&l.part!=='all';
     const p=pendPitch(l).length, o=pendOc(l).length;
@@ -3018,6 +3029,7 @@ function renderLeaves(){
     ].filter(Boolean).join(' ')||'<span class="pill na">なし</span>';
     return `<tr><td style="text-align:left;white-space:nowrap"><span class="dot" style="background:${pColor(l.pid)}"></span>${esc(pName(l.pid))}</td>`
       +`<td style="white-space:nowrap">${spanLabel(l.s,l.e)}</td><td>${PART_NAME[l.part]||'終日'}</td>`
+      +`<td style="white-space:nowrap">${l.reason?esc(l.reason):'<span class="muted">—</span>'}</td>`
       +`<td style="text-align:left">${cell(p,pDone,false)}</td>`
       +`<td style="text-align:left">${cell(o,oDone,half)}</td>`
       +`<td style="white-space:nowrap">${p||o?`<button class="btn p sm" onclick="lwResume('${l.id}')">代役を決める</button> `:''}`
