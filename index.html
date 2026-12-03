@@ -133,6 +133,43 @@
   #rlLogBody .del,#ocLogBody .del{appearance:none;border:none;background:none;color:var(--sub);
     font-size:15px;line-height:1;cursor:pointer;padding:2px 4px}
   #rlLogBody .del:hover,#ocLogBody .del:hover{color:var(--danger)}
+  /* 全体表・休み */
+  .pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;white-space:nowrap}
+  .pill.ng{background:#fbd5d0;color:#9c2117;border:1px solid #e08f85}
+  .pill.ok{background:#dff3ea;color:#0b6b52}
+  .pill.na{background:#eef1f5;color:var(--sub)}
+  .alert{border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:10px}
+  .alert.ng{background:#fde4e1;border:1px solid #e08f85;color:#8f1d14}
+  .alert.ok{background:#e3f4ee;border:1px solid #b5dccf;color:#0b6b52}
+  .alert.info{background:var(--blue-soft);border:1px solid var(--blue-line);color:var(--navy)}
+  .alert ul{margin:4px 0 0 18px}
+  .rk{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;margin-bottom:6px;font-size:13px}
+  .rk b{color:var(--navy);min-width:44px}
+  .gjump{position:sticky;top:0;z-index:4;background:#fff;padding:6px 0;margin:0 0 6px}
+  .gmon{scroll-margin-top:52px;margin-bottom:16px}
+  .gmon h3{font-size:14.5px;color:var(--navy);margin-bottom:6px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:8px;font-size:12.5px}
+  .legend .sw{display:inline-block;width:18px;height:14px;border:1px solid #9fbbdc;border-radius:3px;vertical-align:-2px;margin-right:4px}
+  .legend .sw.hd{background:var(--danger)}
+  table.grid{border-collapse:separate;border-spacing:0;width:auto;min-width:100%;border-top:1px solid #9fbbdc;border-left:1px solid #9fbbdc}
+  .grid th,.grid td{border:none;border-right:1px solid #9fbbdc;border-bottom:1px solid #9fbbdc;padding:2px 0;text-align:center;
+    font-size:11px;min-width:34px;height:42px;line-height:1.3;font-variant-numeric:tabular-nums}
+  .grid .nm{position:sticky;left:0;z-index:1;background:#fff;min-width:84px;text-align:left;padding:4px 8px;font-size:13px;white-space:nowrap}
+  .grid th.nm{background:var(--blue-soft)}
+  .grid .wkb{border-left:2px solid var(--navy)}
+  .grid th.low{background:var(--danger);color:#fff}
+  .grid th.hol,.grid td.g-hol{background:#dfe3e9;color:var(--sub)}
+  .g-cli{--tc:#8fbdf2}.g-asp{--tc:#7fd3ab}.g-lab{--tc:#c4a2ee}.g-att{--tc:#ffffff}
+  .g-cli,.g-asp,.g-lab,.g-att{background:var(--tc)}
+  .g-off{background:repeating-linear-gradient(45deg,#e8766a,#e8766a 4px,#f6b8b1 4px,#f6b8b1 8px)}
+  .g-gk{background:#b4bcc8}
+  .g-am{background:linear-gradient(90deg,#e8766a 50%,var(--tc) 50%)}
+  .g-pm{background:linear-gradient(90deg,var(--tc) 50%,#e8766a 50%)}
+  .grid .tl{display:block;height:14px;font-size:10.5px;font-weight:600;color:var(--ink)}
+  .g-off .tl{color:#5c0f08;font-weight:700;font-size:11.5px}
+  .mk{display:inline-block;min-width:14px;padding:0 2px;margin:0 1px;border-radius:3px;font-size:10px;font-weight:700;line-height:14px;color:#fff}
+  .mk.p{background:var(--navy)}.mk.o{background:#a2560f}.mk.bad{outline:2px solid var(--danger);outline-offset:1px}
+  .cal .half{margin-top:2px;font-size:10px;color:#8a5a00;font-weight:600}
   /* ルールタブ */
   .rules h3{font-size:14.5px;color:var(--navy);margin:20px 0 7px;padding-left:9px;border-left:4px solid var(--blue-line)}
   .rules p{margin-bottom:9px}
@@ -178,7 +215,7 @@
     html,body{background:#fff}
     header,#setupBanner,.tabs,#ovl,#ovlO,#ovlD,.noprint{display:none!important}
     main{max-width:none;margin:0;padding:0}
-    #pageM,#pageR,#pageO,#pageF{display:none!important}
+    #pageM,#pageR,#pageO,#pageF,#pageA,#pageL{display:none!important}
     #pageS{display:block!important}
     #pageS>.card{display:none}          /* ほかのカードは印刷しない */
     #pageS>#yearCard{display:block;border:none;border-radius:0;padding:0;margin:0}
@@ -204,6 +241,8 @@
 <div class="tabs">
   <button id="tabS" class="on" onclick="showTab('s')">日中ピッチ</button>
   <button id="tabO" onclick="showTab('o')">オンコール</button>
+  <button id="tabA" onclick="showTab('a')">全体表</button>
+  <button id="tabL" onclick="showTab('l')">休み</button>
   <button id="tabF" onclick="showTab('f')">フェロー部屋</button>
   <button id="tabM" onclick="showTab('m')">メンバー登録</button>
   <button id="tabR" onclick="showTab('r')">ルール</button>
@@ -246,6 +285,12 @@
         <input type="date" id="pLab2">
       </div>
     </div>
+    <div class="row">
+      <div style="flex:1 1 100%">
+        <label class="pinlb" style="font-size:13.5px;color:var(--ink)"><input type="checkbox" id="pStaff" checked>
+          配置人数に数える（フェローはチェック、指導医などはチェックを外す）</label>
+      </div>
+    </div>
     <div class="row" style="margin-bottom:0">
       <div style="flex:0">
         <button class="btn p" id="saveBtn" onclick="savePerson()">追加する</button>
@@ -261,7 +306,7 @@
     <div class="tblwrap">
     <table id="pTable">
       <thead><tr>
-        <th>ピッチ担当</th><th>オンコール</th><th>名前</th><th>外勤日</th><th>感染制御部ローテ</th><th>細菌検査室ローテ</th><th></th>
+        <th>ピッチ担当</th><th>オンコール</th><th>人数に数える</th><th>名前</th><th>外勤日</th><th>感染制御部ローテ</th><th>細菌検査室ローテ</th><th></th>
       </tr></thead>
       <tbody id="pBody"></tbody>
     </table>
@@ -488,6 +533,91 @@
   </div>
 </main>
 
+<!-- ============ 全体表 ============ -->
+<main id="pageA" style="display:none">
+  <div class="card fybar">
+    <div>
+      <label class="f">年度（4月〜翌3月）</label>
+      <select id="gFySel" onchange="onGFyChange()"></select>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="gRiskTitle">これから人数が足りなくなる日</h2>
+    <div id="gRisk"></div>
+    <textarea id="gRiskMsg" readonly aria-label="先生方への共有文" style="min-height:96px"></textarea>
+    <div style="margin-top:8px"><button class="btn g sm" id="gRiskCopy" onclick="gCopyRisk()">共有文をコピー</button></div>
+  </div>
+
+  <div class="card">
+    <h2>全体表（誰がどのローテで、いつ休みか）</h2>
+    <div class="legend">
+      <span><span class="sw g-cli"></span>臨床チーム</span>
+      <span><span class="sw g-asp"></span>ASP・IPC</span>
+      <span><span class="sw g-lab"></span>細菌検査室</span>
+      <span><span class="sw g-off"></span>休み</span>
+      <span><span class="sw g-cli g-pm"></span>半休（赤い側が休み。左＝午前、右＝午後）</span>
+      <span><span class="sw g-gk"></span>外勤日</span>
+      <span><span class="mk p">P</span>ピッチ当番</span>
+      <span><span class="mk o">O</span>オンコール</span>
+      <span><span class="sw hd"></span>日付が赤い日は人数が下限未満</span>
+    </div>
+    <div class="months gjump" id="gJump"></div>
+    <div id="gStack"></div>
+    <p class="muted" style="margin-top:8px">休みの登録は「休み」タブで行います。赤枠の P・O は、休み中の人が担当のままの日です。白い行は「人数に数える」のチェックが無い人です。</p>
+  </div>
+</main>
+
+<!-- ============ 休み ============ -->
+<main id="pageL" style="display:none">
+  <div class="note">
+    <b>休みの理由は入力しないでください。</b>入力内容はこのページのURLを知っている人全員が見られます。
+    学会・見学・出張なども、不在になる日は休みとして登録してください。
+  </div>
+
+  <div class="card">
+    <h2>休みを登録する</h2>
+    <div class="row">
+      <div style="flex:0;min-width:150px">
+        <label class="f" for="lvWho">休む人</label>
+        <select id="lvWho" onchange="renderLeaveCheck()"></select>
+      </div>
+      <div style="flex:0;min-width:150px">
+        <label class="f" for="lvFrom">開始日</label>
+        <input type="date" id="lvFrom" onchange="renderLeaveCheck()">
+      </div>
+      <div style="flex:0;min-width:180px">
+        <label class="f" for="lvTo">終了日（1日だけなら空欄）</label>
+        <input type="date" id="lvTo" onchange="renderLeaveCheck()">
+      </div>
+      <div style="flex:0;min-width:120px">
+        <label class="f" for="lvPart">区分</label>
+        <select id="lvPart" onchange="renderLeaveCheck()">
+          <option value="all">終日</option><option value="am">午前休</option><option value="pm">午後休</option>
+        </select>
+      </div>
+    </div>
+    <div id="lvCheck"></div>
+    <div class="row" style="margin-bottom:0">
+      <div style="flex:0"><button class="btn p" onclick="addLeave()">登録する</button></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="cardhead">
+      <h2>みんなの休み予定</h2>
+      <button class="btn g sm" id="lvPastBtn" onclick="togglePastLeaves()">過去の休みも表示</button>
+    </div>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>名前</th><th>期間</th><th>区分</th><th>ピッチ当番</th><th>オンコール</th><th></th></tr></thead>
+      <tbody id="lvBody"></tbody>
+    </table>
+    </div>
+    <p class="muted" style="margin-top:8px">「担当のまま」は、休みの日に本人が当番に入ったままの日数です。「代役を決める」から代役ルーレットを開けます。</p>
+  </div>
+</main>
+
 <!-- ============ フェロー部屋 ============ -->
 <main id="pageF" style="display:none">
   <div class="card froom">
@@ -571,13 +701,14 @@
     </ul>
 
     <h3>2. 必ず守るルール</h3>
-    <p>担当できる人が足りない場合でも、次の4つを破ることはありません。</p>
+    <p>担当できる人が足りない場合でも、次の5つを破ることはありません。</p>
     <div class="tblwrap">
       <table>
         <tr><th>外勤日</th><td>登録した曜日には当番を入れません。</td></tr>
         <tr><th>感染制御部ローテ</th><td>登録したすべての期間中は当番を入れません。</td></tr>
         <tr><th>細菌検査室ローテ</th><td>登録した期間中は当番を入れません。</td></tr>
         <tr><th>当番対象</th><td>メンバー一覧で「ピッチ担当」にチェックの無い人には割り当てません。</td></tr>
+        <tr><th>休み</th><td>休みタブに登録した日（半休を含む）には当番を入れません。</td></tr>
       </table>
     </div>
     <p>条件を満たす人が1人もいない日は<b>未割当（空欄）</b>にして、作成後にその件数をお知らせします。</p>
@@ -662,7 +793,7 @@
           指定しなければ、期間内のすべての当番日が対象です。</li>
       <li>土日・祝日は自動的に対象から外れます。対象になる日は入力欄の下に一覧で出ます。</li>
       <li>抽選は<b>1日ずつ別々に</b>行います。期間が長ければ、日によって別の人が当たります。</li>
-      <li>次の人はその日の候補から<b>自動的に外れます</b>…その日の担当者本人／その曜日が外勤日の人／ローテ期間中の人／当番対象でない人。</li>
+      <li>次の人はその日の候補から<b>自動的に外れます</b>…その日の担当者本人／その曜日が外勤日の人／ローテ期間中の人／当番対象でない人／その日に休み（半休を含む）を登録している人。</li>
       <li>ほかにも都合の悪い人がいれば、候補のチェックを外して除外できます。</li>
       <li>「週<span class="rCap2">2</span>回まで」「2日連続で担当しない」を<b>満たす人がいれば、その中から選びます</b>。
           満たす人がいない場合は、ルールに反する人からも選び、結果の表に注記を出します。</li>
@@ -723,7 +854,7 @@
     <ul>
       <li>例）8月の水曜が木村でも、<b>8/12（水）だけ</b>山田に差し替えられます。8/5・8/19・8/26 は木村のままです。</li>
       <li>月×曜日の担当そのものは変わりません。<b>その月を丸ごと代えたいときは</b>、年間一覧の「編集」（または月表示の日付タップ →「この月の曜日担当を編集」）から担当を変えてください。</li>
-      <li>次の人はその日の候補から<b>自動的に外れます</b>…その日の担当者本人／その曜日が外勤日の人／メンバー登録で「オンコール」のチェックが無い人。
+      <li>次の人はその日の候補から<b>自動的に外れます</b>…その日の担当者本人／その曜日が外勤日の人／メンバー登録で「オンコール」のチェックが無い人／その日に終日の休みを登録している人。
           <b>感染制御部・細菌検査室ローテ中の人は候補に入ります</b>（オンコールはローテ中でも担当できるため。日中ピッチとの違いです）。</li>
       <li>土日・祝日は対象から外れます。</li>
       <li>入れた代役は、月表示に<b>「代」</b>のマーク、年間一覧に<b>「12日は山田」</b>の注記、
@@ -736,7 +867,17 @@
           <b>「代役ルーレットの履歴」</b>に残ります（日中ピッチの履歴とは別々です）。</li>
     </ul>
 
-    <h3>14. データの取り扱い</h3>
+    <h3>14. 休みと配置人数</h3>
+    <ul>
+      <li>休みは<b>休みタブ</b>に登録します（終日・午前休・午後休）。学会・見学・出張なども、不在になる日は休みとして入れてください。<b>理由は入れないでください</b>。</li>
+      <li>登録した休みは、ピッチの自動作成と代役ルーレットの候補から自動で外れます（ピッチは半休の日も外し、オンコールは終日の休みだけ外します）。</li>
+      <li>休み中の人が当番のままの日は、カレンダーに<b>「休み中!」</b>と出ます。休みを登録したら、日中ピッチ・オンコールの代役ルーレットで代役を決めてください（休みタブの「代役を決める」から開けます）。</li>
+      <li><b>全体表タブ</b>では、誰がどのローテで、いつ休み・外勤かを日ごとに見られます。</li>
+      <li>配置人数は「人数に数える」にチェックのある人について、<b>午前・午後を別々に</b>数えます。細菌検査室ローテ中の人は細菌検査室、感染制御部ローテ中の人はASP・IPC、それ以外は臨床チームとして数え、外勤日はいない扱いです。</li>
+      <li>臨床チーム<span class="rMin">2</span>人・ASP・IPC <span class="rMinA">1</span>人を下回る日は、全体表の日付が赤くなり、一覧と先生方への共有文に出ます。休みを登録するときも、人数が足りなくなる日があれば警告します。</li>
+    </ul>
+
+    <h3>15. データの取り扱い</h3>
     <div class="warn">
       このアプリのデータはFirebase（インターネット上のデータ保存サービス）に保存され、
       <b>このページのURLを知っている人は誰でも同じ内容を見て編集できます</b>。ログインはありません。<br>
@@ -824,6 +965,7 @@ const FIREBASE_CONFIG = {
      ocEx:      { "2026-08-12": "personId" },
      rlLog: [{at,from,to,who,reason,days:[{d,f,t}]}],
      ocLog: [ 同上 ],
+     leaves: [{id, pid, s:"2026-12-14", e:"2026-12-16", part:"all"|"am"|"pm"}]  休みの台帳（休みタブ）
      rev:   12   保存のたびに1つ増える通し番号（同時編集対策。saveData を参照）
    }
    ics = 感染制御部ローテの期間(複数可)。旧形式の ic1/ic2 は読み込み時に変換します。
@@ -840,7 +982,7 @@ const FIREBASE_CONFIG = {
             （メンバーを削除しても履歴は読めます）。 */
 const WD=['日','月','火','水','木','金','土'];
 const CAL_ORDER=[1,2,3,4,5];   // カレンダーの列（月〜金のみ。土日は表示しない）
-let data={people:[],schedules:{},ocEx:{},rlLog:[],ocLog:[]};
+let data={people:[],schedules:{},ocEx:{},rlLog:[],ocLog:[],leaves:[]};
 let curFy, curMonth, modalCtx=null;
 const configured = !String(FIREBASE_CONFIG.apiKey).includes('ここに');
 
@@ -858,10 +1000,12 @@ function migrate(d){
   if(d.ocTo===undefined)d.ocTo='';                    // 秘書向けメッセージの宛名
   if(!Array.isArray(d.rlLog))d.rlLog=[];              // 日中ピッチの代役ルーレット履歴（新しい順）
   if(!Array.isArray(d.ocLog))d.ocLog=[];              // オンコールの代役ルーレット履歴（新しい順）
+  if(!Array.isArray(d.leaves))d.leaves=[];            // 休みの台帳
   d.people.forEach(p=>{
     if(!Array.isArray(p.ics)) p.ics=(p.ic1&&p.ic2)?[{s:p.ic1,e:p.ic2}]:[];
     delete p.ic1; delete p.ic2;
     if(p.oncall===undefined)p.oncall=!!p.active;      // 追加当初はピッチ担当と同じにしておく
+    if(p.staff===undefined)p.staff=true;               // 配置人数に数える（既存のメンバーはフェローとして数える）
   });
   return d;
 }
@@ -1135,7 +1279,8 @@ function shiftDate(ds,n){
 }
 const wdayOf=ds=>new Date(ds+'T00:00:00').getDay();
 function onRotation(p,ds){ return (p.ics||[]).some(r=>inRange(ds,r.s,r.e))||inRange(ds,p.lab1,p.lab2); }
-function availOnDate(p,ds){ return !onRotation(p,ds); }
+/* ピッチ当番に入れるか。ローテ期間中と、休み（半休を含む）を登録している日は入れない */
+function availOnDate(p,ds){ return !onRotation(p,ds)&&!leavePart(p.id,ds); }
 const COLORS=['#1d6fd1','#0e8f76','#b5651d','#7b4bbf','#c04a72','#3a7ca5','#8a8f2a','#5b5f97','#c0392b','#2a9d8f'];
 function pColor(id){ const i=data.people.findIndex(p=>p.id===id); return COLORS[(i<0?0:i)%COLORS.length]; }
 function pName(id){ const p=data.people.find(x=>x.id===id); return p?p.name:'?'; }
@@ -1411,7 +1556,7 @@ function clearSchedule(){
 }
 
 /* ================= 表示 ================= */
-const TABS=[['m','pageM','tabM'],['s','pageS','tabS'],['o','pageO','tabO'],['f','pageF','tabF'],['r','pageR','tabR']];
+const TABS=[['m','pageM','tabM'],['s','pageS','tabS'],['o','pageO','tabO'],['a','pageA','tabA'],['l','pageL','tabL'],['f','pageF','tabF'],['r','pageR','tabR']];
 function showTab(t){
   TABS.forEach(([key,page,tab])=>{
     document.getElementById(page).style.display=(t===key)?'':'none';
@@ -1419,6 +1564,8 @@ function showTab(t){
   });
   if(t==='s')renderSchedule();
   if(t==='o')renderOncall();
+  if(t==='a')renderGrid();
+  if(t==='l')renderLeaves();
   if(t==='r')renderRules();
   window.scrollTo({top:0});
 }
@@ -1429,6 +1576,8 @@ function renderRules(){
   document.querySelectorAll('.rCap2').forEach(e=>e.textContent=WEEK_CAP);
   document.getElementById('rTol').textContent=BALANCE_TOL;
   document.getElementById('rCont').textContent=CONT_TOL;
+  document.querySelectorAll('.rMin').forEach(e=>e.textContent=MIN_STAFF.cli);
+  document.querySelectorAll('.rMinA').forEach(e=>e.textContent=MIN_STAFF.asp);
   const gs=data.genStart||{};
   const lines=Object.keys(gs).map(Number).filter(fy=>gs[fy]&&gs[fy]!==4).sort()
     .map(fy=>`${fy}年度は${gs[fy]}月から`);
@@ -1446,6 +1595,7 @@ function renderPeople(){
     tr.innerHTML=`
       <td><input type="checkbox" ${p.active?'checked':''} onchange="toggleActive('${p.id}',this.checked)"></td>
       <td><input type="checkbox" ${p.oncall?'checked':''} onchange="toggleOncall('${p.id}',this.checked)"></td>
+      <td><input type="checkbox" ${p.staff!==false?'checked':''} onchange="toggleStaff('${p.id}',this.checked)"></td>
       <td style="text-align:left"><span class="dot" style="background:${pColor(p.id)}"></span>${p.name}</td>
       <td>${gaikinLabel(p.gaikin)}</td>
       <td>${icLabel(p)}</td>
@@ -1457,10 +1607,11 @@ function renderPeople(){
     tb.appendChild(tr);
   });
   if(data.people.length===0)
-    tb.innerHTML='<tr><td colspan="7" class="muted">まだメンバーが登録されていません。上のフォームから追加してください。</td></tr>';
+    tb.innerHTML='<tr><td colspan="8" class="muted">まだメンバーが登録されていません。上のフォームから追加してください。</td></tr>';
 }
 function toggleActive(id,v){ const p=data.people.find(x=>x.id===id); if(p){p.active=v; saveData();} }
 function toggleOncall(id,v){ const p=data.people.find(x=>x.id===id); if(p){p.oncall=v; saveData();} }
+function toggleStaff(id,v){ const p=data.people.find(x=>x.id===id); if(p){p.staff=v; saveData(); renderGrid();} }
 
 let editId=null;
 
@@ -1500,15 +1651,16 @@ function savePerson(){
   const gaikin=[...document.querySelectorAll('#pGaikin input:checked')].map(i=>+i.value);
   const ics=readIcRows();
   const lab1=document.getElementById('pLab1').value, lab2=document.getElementById('pLab2').value;
+  const staff=document.getElementById('pStaff').checked;
   if(ics===null){ alert('感染制御部ローテの期間を正しく入力してください（開始・終了の両方、開始≦終了）。'); return; }
   if((lab1&&!lab2)||(!lab1&&lab2)||(lab1&&lab2&&lab1>lab2)){ alert('細菌検査室ローテの期間を正しく入力してください。'); return; }
   if(editId){
     const p=data.people.find(x=>x.id===editId);
-    Object.assign(p,{name,gaikin,ics,lab1,lab2});
+    Object.assign(p,{name,gaikin,ics,lab1,lab2,staff});
   }else{
     // oncall も入れておく。省くと登録直後だけチェックが外れ、読み込み直したときに
     // migrate が active と同じ値を入れるため、勝手にチェックが付いたように見えてしまう。
-    data.people.push({id:uid(),name,gaikin,ics,lab1,lab2,active:true,oncall:true});
+    data.people.push({id:uid(),name,gaikin,ics,lab1,lab2,active:true,oncall:true,staff});
   }
   cancelEdit(); saveData(); renderPeople();
 }
@@ -1522,6 +1674,7 @@ function editPerson(id){
   document.querySelectorAll('#pGaikin input').forEach(i=>{i.checked=(p.gaikin||[]).includes(+i.value); i.parentElement.classList.toggle('checked',i.checked);});
   setIcRows(p.ics);
   document.getElementById('pLab1').value=p.lab1||''; document.getElementById('pLab2').value=p.lab2||'';
+  document.getElementById('pStaff').checked=p.staff!==false;
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function cancelEdit(){
@@ -1533,11 +1686,13 @@ function cancelEdit(){
   document.querySelectorAll('#pGaikin input').forEach(i=>{i.checked=false;i.parentElement.classList.remove('checked');});
   setIcRows([]);
   ['pLab1','pLab2'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pStaff').checked=true;
 }
 function delPerson(id){
   const p=data.people.find(x=>x.id===id);
-  if(!confirm(`「${p.name}」を削除しますか？ 割り当て済みの枠は空欄になります。`))return;
+  if(!confirm(`「${p.name}」を削除しますか？ 割り当て済みの枠は空欄になり、登録した休みも消えます。`))return;
   data.people=data.people.filter(x=>x.id!==id);
+  data.leaves=(data.leaves||[]).filter(l=>l.pid!==id);
   Object.values(data.schedules).forEach(s=>{ for(const ds in s) if(s[ds]===id) s[ds]=''; });
   Object.values(data.oncall||{}).forEach(fyMap=>Object.values(fyMap).forEach(mm=>{
     for(const w in mm) if(mm[w]===id) mm[w]='';
@@ -1558,6 +1713,7 @@ function setFy(fy){
   curFy=fy; curMonth=defaultMonth(fy); ocMonth=ocDefaultMonth(fy);
   document.getElementById('fySel').value=fy;
   document.getElementById('ocFySel').value=fy;
+  document.getElementById('gFySel').value=fy;
 }
 function onFyChange(){ setFy(+document.getElementById('fySel').value); renderSchedule(); }
 function onOcFyChange(){ setFy(+document.getElementById('ocFySel').value); renderOncall(); }
@@ -1632,6 +1788,7 @@ function renderCal(){
         const p=data.people.find(x=>x.id===id);
         if(p&&onRotation(p,ds)) inner+=`<div class="out">ローテ期間中!</div>`;
         if(p&&(p.gaikin||[]).includes(wd)) inner+=`<div class="out">外勤日!</div>`;
+        inner+=leaveNote(id,ds);
       }
       else inner+=`<div class="name none">未割当</div>`;
       c.onclick=()=>openModal(y,m,wd);
@@ -1686,7 +1843,7 @@ function rlTargets(){
 }
 /* その日にその人を置けるか（必ず守るルール） */
 function rlEligible(p,ds,cur){
-  return p.id!==cur && !(p.gaikin||[]).includes(wdayOf(ds)) && !onRotation(p,ds);
+  return p.id!==cur && !(p.gaikin||[]).includes(wdayOf(ds)) && !onRotation(p,ds) && !leavePart(p.id,ds);
 }
 /* できる限り守りたいルールに反していないか。taken=抽選中の仮の割り当て */
 function rlWarn(p,ds,taken){
@@ -1972,6 +2129,7 @@ function renderOcCal(){
         const p=data.people.find(x=>x.id===id);
         if(p&&!p.oncall)inner+=`<div class="out">オンコール対象外!</div>`;
         if(p&&(p.gaikin||[]).includes(wd))inner+=`<div class="out">外勤日!</div>`;
+        inner+=leaveNote(id,ds);
       }
       else inner+=`<div class="name none">未定</div>`;
       if(pins.includes(wd))inner+=`<div class="muted" style="font-size:10px">固定</div>`;
@@ -2287,7 +2445,7 @@ function ocTargets(){
   return{days,who};
 }
 function ocEligible(p,ds,cur){
-  return p.oncall && p.id!==cur && !(p.gaikin||[]).includes(wdayOf(ds));
+  return p.oncall && p.id!==cur && !(p.gaikin||[]).includes(wdayOf(ds)) && !offAllDay(p.id,ds);
 }
 
 function renderOcRoulette(){
@@ -2471,15 +2629,295 @@ function saveModal(){
 }
 function closeModal(){ document.getElementById('ovl').classList.remove('show'); modalCtx=null; }
 
+/* ================= 休みと配置人数 =================
+   data.leaves = [{id, pid, s, e, part}]   part: 'all'=終日, 'am'=午前休, 'pm'=午後休
+   ・休みは休みタブで登録する。ピッチの自動作成・代役ルーレットの候補から自動で外れる
+     （ピッチは半休の日も外す。オンコールは終日の休みだけ外す）。
+   ・配置人数は、メンバー登録で「人数に数える」にチェックのある人を、午前・午後別々に数える。
+     細菌検査室ローテ中→細菌検査室、感染制御部ローテ中→ASP・IPC、それ以外→臨床チーム。
+     外勤日はその日いない扱い。午前・午後のどちらかが下限を下回れば「人数が足りない日」。 */
+const MIN_STAFF={cli:2,asp:1,lab:0};   // チームごとの下限（これを下回る日を赤く表示する）
+const TEAM_NAME={cli:'臨床チーム',asp:'ASP・IPC',lab:'細菌検査室'};
+const TEAM_SHORT={cli:'臨床',asp:'ASP',lab:'検査'};
+const PART_NAME={all:'終日',am:'午前休',pm:'午後休'};
+const leavesArr=()=>data.leaves||(data.leaves=[]);
+/* その日の休みの区分（'' / 'all' / 'am' / 'pm'）。extra=まだ登録していない休み（警告の計算用） */
+function leavePart(pid,ds,extra){
+  if(extra&&extra.pid===pid&&extra.s<=ds&&ds<=extra.e)return extra.part;
+  const l=leavesArr().find(l=>l.pid===pid&&l.s<=ds&&ds<=l.e);
+  return l?l.part:'';
+}
+function offAllDay(pid,ds){ return leavePart(pid,ds)==='all'; }
+function teamOf(p,ds){
+  if(inRange(ds,p.lab1,p.lab2))return 'lab';
+  if((p.ics||[]).some(r=>inRange(ds,r.s,r.e)))return 'asp';
+  return 'cli';
+}
+/* その日の配置人数 {am:{cli,asp,lab}, pm:{cli,asp,lab}} */
+function staffCount(ds,extra){
+  const c={am:{cli:0,asp:0,lab:0},pm:{cli:0,asp:0,lab:0}};
+  data.people.filter(p=>p.staff!==false).forEach(p=>{
+    if((p.gaikin||[]).includes(wdayOf(ds)))return;
+    const lp=leavePart(p.id,ds,extra), t=teamOf(p,ds);
+    if(lp!=='all'&&lp!=='am')c.am[t]++;
+    if(lp!=='all'&&lp!=='pm')c.pm[t]++;
+  });
+  return c;
+}
+/* 下限を下回るチームの一覧 [{t, am, pm}] */
+function shortages(ds,extra){
+  const c=staffCount(ds,extra);
+  return Object.keys(MIN_STAFF)
+    .filter(t=>c.am[t]<MIN_STAFF[t]||c.pm[t]<MIN_STAFF[t])
+    .map(t=>({t,am:c.am[t],pm:c.pm[t]}));
+}
+const shortText=x=>`${TEAM_NAME[x.t]} ${x.am===x.pm?x.am+'人':`午前${x.am}人・午後${x.pm}人`}（下限${MIN_STAFF[x.t]}人）`;
+const todayDs=()=>{ const n=new Date(); return k(n.getFullYear(),n.getMonth()+1,n.getDate()); };
+const thisFyNow=()=>{ const n=new Date(); return n.getMonth()+1>=4?n.getFullYear():n.getFullYear()-1; };
+const isHolDs=ds=>{ const [y,m,d]=ds.split('-').map(Number); return isHoliday(y,m,d); };
+/* カレンダーのマスに出す、休みの注記 */
+function leaveNote(id,ds){
+  const lp=leavePart(id,ds);
+  return lp==='all'?'<div class="out">休み中!</div>':(lp?`<div class="half">${PART_NAME[lp]}</div>`:'');
+}
+
+/* ---- 休みタブ ---- */
+let lastAddedLeave=null, showPastLeaves=false;
+function readLeaveForm(){
+  const s=$v('lvFrom');
+  return {pid:$v('lvWho'), s, e:$v('lvTo')||s, part:$v('lvPart')||'all'};
+}
+function leaveProblems(f){
+  if(!f.pid)return '休む人を選んでください。';
+  if(!f.s)return '開始日を選んでください。';
+  if(f.e<f.s)return '終了日は開始日と同じか、あとの日にしてください。';
+  const dup=leavesArr().find(l=>l.pid===f.pid&&l.s<=f.e&&f.s<=l.e);
+  if(dup)return `${pName(f.pid)}は、この期間と重なる休み（${spanLabel(dup.s,dup.e)}）をすでに登録しています。`
+    +`変える場合は、下の一覧から消してから登録し直してください。`;
+  return '';
+}
+/* 期間内の当番日（土日・祝日を除く） */
+function leaveDays(f){
+  const out=[];
+  for(let ds=f.s; ds<=f.e&&out.length<400; ds=shiftDate(ds,1)) if(isDutyDay(ds))out.push(ds);
+  return out;
+}
+/* この休みを入れると、新しく（またはさらに）人数が足りなくなる日 */
+function newShortages(f){
+  return leaveDays(f).flatMap(ds=>{
+    const before=new Set(shortages(ds).map(x=>`${x.t}:${x.am}:${x.pm}`));
+    return shortages(ds,f).filter(x=>!before.has(`${x.t}:${x.am}:${x.pm}`)).map(x=>`${dsLabel(ds)}　${shortText(x)}`);
+  });
+}
+/* 休みの日に、本人が当番に入ったままの日数 */
+function leaveStatus(l){
+  const days=leaveDays(l);
+  const p=days.filter(ds=>dutyOn(ds)===l.pid).length;
+  const o=days.filter(ds=>ocOn(ds)===l.pid).length;
+  return {p,o};
+}
+const listShort=(a,n=5)=>a.slice(0,n).map(dsLabel).join('、')+(a.length>n?' ほか':'');
+function addedBox(l){
+  const st=leaveStatus(l);
+  const btns=[
+    st.p?`<button class="btn p sm" onclick="goRoulette('rl','${l.id}')">ピッチの代役を決める（${st.p}日）</button>`:'',
+    st.o?`<button class="btn p sm" onclick="goRoulette('oc','${l.id}')">オンコールの代役を決める（${st.o}日）</button>`:''
+  ].filter(Boolean).join('');
+  return `<div class="alert ok">${esc(pName(l.pid))}の休み（${spanLabel(l.s,l.e)}${l.part!=='all'?'・'+PART_NAME[l.part]:''}）を登録しました。`
+    +(btns?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${btns}</div>`:'')+'</div>';
+}
+function renderLeaveCheck(){
+  const box=document.getElementById('lvCheck'); if(!box)return;
+  const f=readLeaveForm(); let h='';
+  if(lastAddedLeave){ const l=leavesArr().find(x=>x.id===lastAddedLeave); if(l)h+=addedBox(l); }
+  if(f.pid&&f.s){
+    const err=leaveProblems(f);
+    if(err)h+=`<div class="alert ng">${esc(err)}</div>`;
+    else{
+      const days=leaveDays(f), sh=newShortages(f);
+      if(sh.length)h+=`<div class="alert ng"><b>この休みで人数が足りなくなる日があります。</b>日程を動かせる場合は、ここで変えてください。`
+        +`<ul>${sh.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+      else if(days.length)h+='<div class="alert ok">この期間は、どのチームも下限を下回りません。</div>';
+      const same={};
+      days.forEach(ds=>leavesArr().forEach(l=>{
+        if(l.pid!==f.pid&&l.s<=ds&&ds<=l.e)(same[l.pid]=same[l.pid]||[]).push(ds);
+      }));
+      const ks=Object.keys(same);
+      if(ks.length)h+=`<div class="alert info">同じ日に休む人：${ks.map(id=>`${esc(pName(id))}（${listShort(same[id])}）`).join('、')}</div>`;
+      const p=days.filter(ds=>dutyOn(ds)===f.pid), o=f.part==='all'?days.filter(ds=>ocOn(ds)===f.pid):[];
+      if(p.length||o.length)h+=`<div class="alert info">この期間に${esc(pName(f.pid))}が担当している当番：`
+        +[p.length?`ピッチ ${p.length}日（${listShort(p)}）`:'',o.length?`オンコール ${o.length}日（${listShort(o)}）`:''].filter(Boolean).join('、')
+        +'。登録したあとに代役を決めます。</div>';
+    }
+  }
+  box.innerHTML=h;
+}
+function addLeave(){
+  const f=readLeaveForm(), err=leaveProblems(f);
+  if(err){ alert(err); return; }
+  const sh=newShortages(f);
+  if(sh.length&&!confirm(`この休みで人数が足りなくなる日が ${sh.length} 件あります。\n\n`
+    +sh.slice(0,8).join('\n')+(sh.length>8?'\nほか':'')+'\n\nそれでも登録しますか？'))return;
+  const l={id:uid(),pid:f.pid,s:f.s,e:f.e,part:f.part};
+  leavesArr().push(l);
+  lastAddedLeave=l.id;
+  document.getElementById('lvFrom').value=''; document.getElementById('lvTo').value='';
+  document.getElementById('lvPart').value='all';
+  saveData(); renderAll();
+}
+function delLeave(id){
+  const l=leavesArr().find(x=>x.id===id); if(!l)return;
+  if(!confirm(`${pName(l.pid)}の休み（${spanLabel(l.s,l.e)}）を消します。\n`
+    +`代役ルーレットで入れた代役はそのまま残ります。必要なら当番表で戻してください。`))return;
+  data.leaves=leavesArr().filter(x=>x.id!==id);
+  if(lastAddedLeave===id)lastAddedLeave=null;
+  saveData(); renderAll();
+}
+function togglePastLeaves(){ showPastLeaves=!showPastLeaves; renderLeaves(); }
+function renderLeaves(){
+  const tb=document.getElementById('lvBody'); if(!tb)return;
+  const who=document.getElementById('lvWho'), keep=who.value;
+  who.innerHTML='<option value="">選んでください</option>'
+    +data.people.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');
+  if([...who.options].some(o=>o.value===keep))who.value=keep;
+  const today=todayDs();
+  const all=leavesArr().slice().sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0);
+  const cur=all.filter(l=>l.e>=today), past=all.length-cur.length;
+  const list=showPastLeaves?all:cur;
+  const btn=document.getElementById('lvPastBtn');
+  btn.style.display=(past||showPastLeaves)?'':'none';
+  btn.textContent=showPastLeaves?'過去の休みを隠す':`過去の休みも表示（${past}件）`;
+  if(!list.length){
+    tb.innerHTML='<tr><td colspan="6" class="muted">これからの休みは登録されていません。</td></tr>';
+  }else tb.innerHTML=list.map(l=>{
+    const st=leaveStatus(l), done=l.e<today;
+    const cell=(n,kind,soft)=>!n?'<span class="pill na">なし</span>'
+      :`<span class="pill ${soft?'na':'ng'}">担当のまま ${n}日</span>`
+        +(done?'':` <button class="btn g sm" onclick="goRoulette('${kind}','${l.id}')">代役を決める</button>`);
+    return `<tr><td style="text-align:left;white-space:nowrap"><span class="dot" style="background:${pColor(l.pid)}"></span>${esc(pName(l.pid))}</td>`
+      +`<td style="white-space:nowrap">${spanLabel(l.s,l.e)}</td><td>${PART_NAME[l.part]||'終日'}</td>`
+      +`<td style="text-align:left">${cell(st.p,'rl',false)}</td>`
+      +`<td style="text-align:left">${cell(st.o,'oc',l.part!=='all')}</td>`
+      +`<td><button class="btn d sm" onclick="delLeave('${l.id}')">消す</button></td></tr>`;
+  }).join('');
+  renderLeaveCheck();
+}
+/* 休みの期間と休む人を入れた状態で、代役ルーレットを開く */
+function goRoulette(kind,id){
+  const l=leavesArr().find(x=>x.id===id); if(!l)return;
+  const fy=fyOf(l.s); if(fy!==curFy&&fy>=FY_MIN)setFy(fy);
+  showTab(kind==='rl'?'s':'o');
+  document.getElementById(kind+'From').value=l.s;
+  document.getElementById(kind+'To').value=l.e===l.s?'':l.e;
+  document.getElementById(kind+'Who').value=l.pid;
+  if(kind==='rl')renderRoulette(); else renderOcRoulette();
+  const card=document.getElementById(kind+'From').closest('.card');
+  if(card&&card.scrollIntoView)card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ---- 全体表タブ ---- */
+let gAll=false;   // 今年度でも4月から表示するか
+function gMonths(){
+  const ms=fyMonths(curFy).map((x,i)=>({...x,i}));
+  if(gAll||curFy!==thisFyNow())return ms;
+  const n=new Date(), i=ms.findIndex(x=>x.y===n.getFullYear()&&x.m===n.getMonth()+1);
+  return i<0?ms:ms.slice(i);
+}
+function monthWeekdays(y,m){
+  const out=[], last=new Date(y,m,0).getDate();
+  for(let d=1;d<=last;d++){ const w=new Date(y,m-1,d).getDay(); if(w>=1&&w<=5)out.push(k(y,m,d)); }
+  return out;
+}
+function onGFyChange(){ setFy(+document.getElementById('gFySel').value); renderGrid(); }
+function gToggleAll(){ gAll=!gAll; renderGrid(); }
+function gJump(i){
+  const el=document.getElementById('gm'+i);
+  if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function renderGrid(){
+  const stack=document.getElementById('gStack'); if(!stack)return;
+  document.getElementById('gFySel').value=curFy;
+  const ms=gMonths();
+  document.getElementById('gJump').innerHTML=ms.map(x=>`<button onclick="gJump(${x.i})">${x.m}月</button>`).join('')
+    +(curFy===thisFyNow()?`<button onclick="gToggleAll()">${gAll?'今月から表示':'4月から表示'}</button>`:'');
+  const rows=data.people.filter(p=>p.staff!==false||p.active||p.oncall);
+  stack.innerHTML=ms.map(({y,m,i})=>{
+    const md=monthWeekdays(y,m);
+    let h=`<section class="gmon" id="gm${i}"><h3>${y}年${m}月</h3><div class="tblwrap"><table class="grid"><thead><tr><th class="nm">名前</th>`;
+    h+=md.map(ds=>{
+      const wk=wdayOf(ds)===1?' wkb':'', hol=isHolDs(ds), d=+ds.slice(8);
+      if(hol)return `<th class="hol${wk}" title="${hol}">${d}<br>祝</th>`;
+      const sh=shortages(ds);
+      return `<th class="${sh.length?'low':''}${wk}" title="${sh.map(shortText).join('、')}">${d}<br>${WD[wdayOf(ds)]}</th>`;
+    }).join('')+'</tr></thead><tbody>';
+    rows.forEach(p=>{
+      const staff=p.staff!==false; let prev='';
+      h+=`<tr><td class="nm"><span class="dot" style="background:${pColor(p.id)}"></span>${esc(p.name)}</td>`;
+      h+=md.map(ds=>{
+        const wd=wdayOf(ds), wk=wd===1?' wkb':'';
+        if(isHolDs(ds)){ prev=''; return `<td class="g-hol${wk}"></td>`; }
+        const lp=leavePart(p.id,ds), off=lp==='all'; let cls, top='';
+        if(off){ cls='g-off'; top='休'; prev=''; }
+        else if((p.gaikin||[]).includes(wd)){ cls='g-gk'; top='外'; prev=''; }
+        else{
+          const t=staff?teamOf(p,ds):'att'; cls='g-'+t;
+          if(lp){ cls+=' g-'+lp; top=lp==='am'?'午前':'午後'; prev=''; }     // 半休：赤い側が休み
+          else{ if(staff&&(t!==prev||wd===1))top=TEAM_SHORT[t]; prev=t; }   // 帯の始まりと週の頭にだけ名前を出す
+        }
+        const mk=(dutyOn(ds)===p.id?`<span class="mk p${lp?' bad':''}">P</span>`:'')
+          +(ocOn(ds)===p.id?`<span class="mk o${off?' bad':''}">O</span>`:'');
+        return `<td class="${cls}${wk}"><span class="tl">${top}</span>${mk}</td>`;
+      }).join('')+'</tr>';
+    });
+    return h+'</tbody></table></div></section>';
+  }).join('');
+  renderGRisk();
+}
+/* 今日から年度末までの、人数が下限を下回る日（今年度以外は年度全体） */
+function renderGRisk(){
+  const from=curFy===thisFyNow()?todayDs():'';
+  const by={}, lines=[];
+  fyMonths(curFy).forEach(({y,m})=>monthWeekdays(y,m).filter(ds=>ds>=from&&isDutyDay(ds)).forEach(ds=>{
+    shortages(ds).forEach(x=>{
+      (by[`${y}年${m}月`]=by[`${y}年${m}月`]||[]).push(`${dsLabel(ds)} ${shortText(x).replace(/（下限.*）/,'')}`);
+      lines.push(`・${dsLabel(ds)}　${shortText(x)}`);
+    });
+  }));
+  document.getElementById('gRiskTitle').textContent=from
+    ?'これから人数が足りなくなる日（年度末まで）':`${curFy}年度に人数が足りない日`;
+  const keys=Object.keys(by);
+  document.getElementById('gRisk').innerHTML=keys.length
+    ? keys.map(mk=>`<div class="rk"><b>${mk.replace(/^\d+年/,'')}</b>${by[mk].map(t=>`<span class="pill ng">${esc(t)}</span>`).join('')}</div>`).join('')
+    : `<div class="alert ok">${from?'年度末まで':'この年度は'}、どの日も下限（臨床チーム${MIN_STAFF.cli}人・ASP・IPC ${MIN_STAFF.asp}人）を満たしています。</div>`;
+  document.getElementById('gRiskMsg').value=lines.length
+    ? `先生方　お疲れ様です。\n今後のフェロー配置で、人数が下限を下回る日があります。対応をご相談させてください。\n`+lines.join('\n')
+    : '';
+  document.getElementById('gRiskMsg').style.display=lines.length?'':'none';
+  document.getElementById('gRiskCopy').style.display=lines.length?'':'none';
+}
+async function gCopyRisk(){
+  const t=document.getElementById('gRiskMsg').value; if(!t)return;
+  try{ await navigator.clipboard.writeText(t); }
+  catch(e){
+    const el=document.getElementById('gRiskMsg');
+    el.removeAttribute('readonly'); el.select(); document.execCommand('copy');
+    el.setAttribute('readonly',''); window.getSelection().removeAllRanges();
+  }
+  const b=document.getElementById('gRiskCopy');
+  b.textContent='コピーしました ✓'; setTimeout(()=>b.textContent='共有文をコピー',1500);
+}
+
 /* ================= 初期化 ================= */
-function renderAll(){ renderPeople(); renderSchedule(); renderOncall(); renderRules(); }
+function renderAll(){ renderPeople(); renderSchedule(); renderOncall(); renderGrid(); renderLeaves(); renderRules(); }
 Object.assign(window,{showTab,savePerson,cancelEdit,editPerson,delPerson,toggleActive,toggleOncall,addIcRow,
   onFyChange,onStartChange,generate,clearSchedule,openModal,bulkApply,saveModal,closeModal,
   renderRoulette,spinRoulette,applyRoulette,clearLog,
   renderOcRoulette,spinOcRoulette,applyOcRoulette,
   onOcFyChange,openOcModal,closeOcModal,saveOcModal,ocAutoAssign,ocFill,ocClear,
   openOcDayModal,saveOcDayModal,closeOcDayModal,openOcMonthFromDay,
-  ocRenderMsg,ocToChanged,ocCopyMsg,reloadNoop:()=>{}});
+  ocRenderMsg,ocToChanged,ocCopyMsg,toggleStaff,
+  onGFyChange,gJump,gToggleAll,gCopyRisk,renderLeaveCheck,addLeave,delLeave,goRoulette,togglePastLeaves,
+  reloadNoop:()=>{}});
 
 (async function init(){
   const g=document.getElementById('pGaikin');
@@ -2492,14 +2930,16 @@ Object.assign(window,{showTab,savePerson,cancelEdit,editPerson,delPerson,toggleA
   setIcRows([]);
   const now=new Date(); const thisFy=now.getMonth()+1>=4?now.getFullYear():now.getFullYear()-1;
   const cur=Math.max(thisFy,FY_MIN);
-  const sel=document.getElementById('fySel'), selO=document.getElementById('ocFySel');
+  const sel=document.getElementById('fySel'), selO=document.getElementById('ocFySel'), selG=document.getElementById('gFySel');
   for(let fy=FY_MIN;fy<=cur+FY_AHEAD;fy++){
     const o=document.createElement('option'); o.value=fy; o.textContent=`${fy}年度`;
     if(fy===cur)o.selected=true; sel.appendChild(o);
     const o2=o.cloneNode(true); selO.appendChild(o2);
+    selG.appendChild(o.cloneNode(true));
   }
   curFy=cur;
   document.getElementById('rlFrom').value=k(now.getFullYear(),now.getMonth()+1,now.getDate());
+  document.getElementById('lvFrom').value=k(now.getFullYear(),now.getMonth()+1,now.getDate());
   migrate(data);
   curMonth=defaultMonth(cur);
   ocMonth=ocDefaultMonth(cur);
