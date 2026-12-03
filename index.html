@@ -249,12 +249,12 @@
 </div>
 
 <div class="tabs">
-  <button id="tabS" class="on" onclick="showTab('s')">日中ピッチ</button>
+  <button id="tabA" class="on" onclick="showTab('a')">全体表</button>
+  <button id="tabS" onclick="showTab('s')">日中ピッチ</button>
   <button id="tabO" onclick="showTab('o')">オンコール</button>
-  <button id="tabA" onclick="showTab('a')">全体表</button>
   <button id="tabL" onclick="showTab('l')">休み</button>
-  <button id="tabF" onclick="showTab('f')">フェロー部屋</button>
   <button id="tabM" onclick="showTab('m')">メンバー登録</button>
+  <button id="tabF" onclick="showTab('f')">フェロー部屋</button>
   <button id="tabR" onclick="showTab('r')">ルール</button>
 </div>
 
@@ -325,7 +325,7 @@
 </main>
 
 <!-- ============ 当番表（最初に表示するタブ） ============ -->
-<main id="pageS">
+<main id="pageS" style="display:none">
   <div class="card fybar">
     <div>
       <label class="f">年度（4月〜翌3月）</label>
@@ -544,7 +544,7 @@
 </main>
 
 <!-- ============ 全体表 ============ -->
-<main id="pageA" style="display:none">
+<main id="pageA">
   <div class="card fybar">
     <div>
       <label class="f">年度（4月〜翌3月）</label>
