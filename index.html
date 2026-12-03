@@ -169,6 +169,16 @@
   .g-off .tl{color:#5c0f08;font-weight:700;font-size:11.5px}
   .mk{display:inline-block;min-width:14px;padding:0 2px;margin:0 1px;border-radius:3px;font-size:10px;font-weight:700;line-height:14px;color:#fff}
   .mk.p{background:var(--navy)}.mk.o{background:#a2560f}.mk.bad{outline:2px solid var(--danger);outline-offset:1px}
+  .steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;list-style:none}
+  .steps li{flex:1 1 130px;border:1px solid var(--blue-line);border-radius:7px;padding:6px 10px;font-size:13px;color:var(--sub);background:#fff}
+  .steps li b{display:inline-block;width:20px;height:20px;border-radius:50%;background:var(--blue-soft);color:var(--navy);
+    text-align:center;line-height:20px;font-size:12px;margin-right:6px}
+  .steps li.on{border-color:var(--blue);color:var(--navy);font-weight:600;background:var(--blue-soft)}
+  .steps li.on b{background:var(--blue);color:#fff}
+  .steps li.done b{background:#0e7a5f;color:#fff}
+  .wline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--blue-line)}
+  .wline .dt{width:92px;color:var(--navy);font-weight:600;font-size:13.5px}
+  .wline select{flex:0 1 250px}
   .cal .half{margin-top:2px;font-size:10px;color:#8a5a00;font-weight:600}
   /* ルールタブ */
   .rules h3{font-size:14.5px;color:var(--navy);margin:20px 0 7px;padding-left:9px;border-left:4px solid var(--blue-line)}
@@ -576,7 +586,9 @@
   </div>
 
   <div class="card">
-    <h2>休みを登録する</h2>
+    <h2>休みを登録する（順番に入力します）</h2>
+    <ol class="steps" id="lvSteps"></ol>
+    <div id="lvStep1">
     <div class="row">
       <div style="flex:0;min-width:150px">
         <label class="f" for="lvWho">休む人</label>
@@ -599,8 +611,10 @@
     </div>
     <div id="lvCheck"></div>
     <div class="row" style="margin-bottom:0">
-      <div style="flex:0"><button class="btn p" onclick="addLeave()">登録する</button></div>
+      <div style="flex:0"><button class="btn p" onclick="lwNext()">次へ</button></div>
     </div>
+    </div>
+    <div id="lvWiz"></div>
   </div>
 
   <div class="card">
@@ -614,7 +628,7 @@
       <tbody id="lvBody"></tbody>
     </table>
     </div>
-    <p class="muted" style="margin-top:8px">「担当のまま」は、休みの日に本人が当番に入ったままの日数です。「代役を決める」から代役ルーレットを開けます。</p>
+    <p class="muted" style="margin-top:8px">「未対応」は、休みの日に本人が当番に入ったままの日数です。「代役を決める」から続きを入力できます。「取り消す」と、その休みで入れた代役・交換はもとの担当に戻ります。</p>
   </div>
 </main>
 
@@ -871,7 +885,11 @@
     <ul>
       <li>休みは<b>休みタブ</b>に登録します（終日・午前休・午後休）。学会・見学・出張なども、不在になる日は休みとして入れてください。<b>理由は入れないでください</b>。</li>
       <li>登録した休みは、ピッチの自動作成と代役ルーレットの候補から自動で外れます（ピッチは半休の日も外し、オンコールは終日の休みだけ外します）。</li>
-      <li>休み中の人が当番のままの日は、カレンダーに<b>「休み中!」</b>と出ます。休みを登録したら、日中ピッチ・オンコールの代役ルーレットで代役を決めてください（休みタブの「代役を決める」から開けます）。</li>
+      <li>入力は<b>①休みを入力 → ②ピッチの代役 → ③オンコールの代役 → ④確認して登録</b>の順です。該当する当番が無い手順は自動で飛ばします。④で登録を押すまでは何も保存されません。</li>
+      <li>代役は日ごとに、指名するか「ルーレット」で決めます。その場で決めない日は<b>「あとで決める」</b>のままにでき、一覧に「未対応」と残ります（「代役を決める」から続きを入力できます）。</li>
+      <li>オンコールは<b>「交換」</b>も選べます。代役の人が担当している別の日（休み明け以降）を、かわりに休む人が受け持ちます。代役・交換とも、その日だけの担当（§12）として入り、医局秘書への連絡メッセージにも反映されます。</li>
+      <li>休みを<b>「取り消す」</b>と、その休みで入れた今日以降の代役・交換は<b>もとの担当に戻ります</b>。あとから別の人に変えられていた日は、そのままにしてお知らせします。</li>
+      <li>休み中の人が当番のままの日は、カレンダーに<b>「休み中!」</b>と出ます。当日の急な交代には、今までどおり日中ピッチ・オンコールの代役ルーレットも使えます。</li>
       <li><b>全体表タブ</b>では、誰がどのローテで、いつ休み・外勤かを日ごとに見られます。</li>
       <li>配置人数は「人数に数える」にチェックのある人について、<b>午前・午後を別々に</b>数えます。細菌検査室ローテ中の人は細菌検査室、感染制御部ローテ中の人はASP・IPC、それ以外は臨床チームとして数え、外勤日はいない扱いです。</li>
       <li>臨床チーム<span class="rMin">2</span>人・ASP・IPC <span class="rMinA">1</span>人を下回る日は、全体表の日付が赤くなり、一覧と先生方への共有文に出ます。休みを登録するときも、人数が足りなくなる日があれば警告します。</li>
@@ -2681,8 +2699,15 @@ function leaveNote(id,ds){
   return lp==='all'?'<div class="out">休み中!</div>':(lp?`<div class="half">${PART_NAME[lp]}</div>`:'');
 }
 
-/* ---- 休みタブ ---- */
-let lastAddedLeave=null, showPastLeaves=false;
+/* ---- 休みタブ ----
+   休みは「①休みを入力 → ②ピッチの代役 → ③オンコールの代役 → ④確認して登録」の順に入力する。
+   ④で登録を押すまでは何も保存しない（休み・代役・交換を1回の保存でまとめて書き込む）。
+   休みには、そのとき入れた代役を記録しておく（取り消したときに、もとの担当へ戻すため）。
+     l.pitch=[{d,f,t}]      d=日付, f=もとの担当, t=代役
+     l.oc   =[{d,t,prev}]   t=その日だけの担当にした人, prev=それまで入っていた「その日だけの担当」（無ければ ''） */
+let showPastLeaves=false, lwMsg='';
+let LW={step:1,leaveId:null,pid:'',s:'',e:'',part:'all',pitch:{},oc:{}};   // 入力途中の内容
+function lwNew(){ LW={step:1,leaveId:null,pid:'',s:'',e:'',part:'all',pitch:{},oc:{}}; }
 function readLeaveForm(){
   const s=$v('lvFrom');
   return {pid:$v('lvWho'), s, e:$v('lvTo')||s, part:$v('lvPart')||'all'};
@@ -2693,12 +2718,13 @@ function leaveProblems(f){
   if(f.e<f.s)return '終了日は開始日と同じか、あとの日にしてください。';
   const dup=leavesArr().find(l=>l.pid===f.pid&&l.s<=f.e&&f.s<=l.e);
   if(dup)return `${pName(f.pid)}は、この期間と重なる休み（${spanLabel(dup.s,dup.e)}）をすでに登録しています。`
-    +`変える場合は、下の一覧から消してから登録し直してください。`;
+    +`変える場合は、下の一覧で取り消してから登録し直してください。`;
   return '';
 }
 /* 期間内の当番日（土日・祝日を除く） */
 function leaveDays(f){
   const out=[];
+  if(!f.s)return out;
   for(let ds=f.s; ds<=f.e&&out.length<400; ds=shiftDate(ds,1)) if(isDutyDay(ds))out.push(ds);
   return out;
 }
@@ -2709,27 +2735,17 @@ function newShortages(f){
     return shortages(ds,f).filter(x=>!before.has(`${x.t}:${x.am}:${x.pm}`)).map(x=>`${dsLabel(ds)}　${shortText(x)}`);
   });
 }
-/* 休みの日に、本人が当番に入ったままの日数 */
-function leaveStatus(l){
-  const days=leaveDays(l);
-  const p=days.filter(ds=>dutyOn(ds)===l.pid).length;
-  const o=days.filter(ds=>ocOn(ds)===l.pid).length;
-  return {p,o};
-}
+/* 今日以降の休みの日で、本人が当番に入ったままの日 */
+const pendPitch=f=>f.pid?leaveDays(f).filter(ds=>ds>=todayDs()&&dutyOn(ds)===f.pid):[];
+const pendOc=f=>f.pid?leaveDays(f).filter(ds=>ds>=todayDs()&&ocOn(ds)===f.pid):[];
 const listShort=(a,n=5)=>a.slice(0,n).map(dsLabel).join('、')+(a.length>n?' ほか':'');
-function addedBox(l){
-  const st=leaveStatus(l);
-  const btns=[
-    st.p?`<button class="btn p sm" onclick="goRoulette('rl','${l.id}')">ピッチの代役を決める（${st.p}日）</button>`:'',
-    st.o?`<button class="btn p sm" onclick="goRoulette('oc','${l.id}')">オンコールの代役を決める（${st.o}日）</button>`:''
-  ].filter(Boolean).join('');
-  return `<div class="alert ok">${esc(pName(l.pid))}の休み（${spanLabel(l.s,l.e)}${l.part!=='all'?'・'+PART_NAME[l.part]:''}）を登録しました。`
-    +(btns?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${btns}</div>`:'')+'</div>';
-}
+const partNote=f=>f.part!=='all'?'・'+PART_NAME[f.part]:'';
+
+/* ①の入力欄の下に出す確認 */
 function renderLeaveCheck(){
   const box=document.getElementById('lvCheck'); if(!box)return;
   const f=readLeaveForm(); let h='';
-  if(lastAddedLeave){ const l=leavesArr().find(x=>x.id===lastAddedLeave); if(l)h+=addedBox(l); }
+  if(lwMsg)h+=`<div class="alert ok">${esc(lwMsg)}</div>`;
   if(f.pid&&f.s){
     const err=leaveProblems(f);
     if(err)h+=`<div class="alert ng">${esc(err)}</div>`;
@@ -2744,34 +2760,237 @@ function renderLeaveCheck(){
       }));
       const ks=Object.keys(same);
       if(ks.length)h+=`<div class="alert info">同じ日に休む人：${ks.map(id=>`${esc(pName(id))}（${listShort(same[id])}）`).join('、')}</div>`;
-      const p=days.filter(ds=>dutyOn(ds)===f.pid), o=f.part==='all'?days.filter(ds=>ocOn(ds)===f.pid):[];
+      const p=pendPitch(f), o=pendOc(f);
       if(p.length||o.length)h+=`<div class="alert info">この期間に${esc(pName(f.pid))}が担当している当番：`
         +[p.length?`ピッチ ${p.length}日（${listShort(p)}）`:'',o.length?`オンコール ${o.length}日（${listShort(o)}）`:''].filter(Boolean).join('、')
-        +'。登録したあとに代役を決めます。</div>';
+        +'。「次へ」で代役を決めます。</div>';
     }
   }
   box.innerHTML=h;
 }
-function addLeave(){
-  const f=readLeaveForm(), err=leaveProblems(f);
-  if(err){ alert(err); return; }
-  const sh=newShortages(f);
-  if(sh.length&&!confirm(`この休みで人数が足りなくなる日が ${sh.length} 件あります。\n\n`
-    +sh.slice(0,8).join('\n')+(sh.length>8?'\nほか':'')+'\n\nそれでも登録しますか？'))return;
-  const l={id:uid(),pid:f.pid,s:f.s,e:f.e,part:f.part};
-  leavesArr().push(l);
-  lastAddedLeave=l.id;
+
+/* ---- ②③：代役を決める ---- */
+const lwPitchCands=ds=>data.people.filter(p=>p.active&&rlEligible(p,ds,LW.pid));
+const lwOcCands=ds=>data.people.filter(p=>ocEligible(p,ds,LW.pid));
+/* 入力途中の仮の割り当て（週の回数・2日連続の判定に使う） */
+function lwTaken(skip){
+  const t={}; pendPitch(LW).forEach(d=>t[d]=(d!==skip&&LW.pitch[d])||null); return t;
+}
+/* 交換の相手日の候補：休みが明けたあとで、代役の人がオンコールを担当している日（6件まで） */
+function lwSwapDays(to,ds){
+  const me=data.people.find(p=>p.id===LW.pid), out=[];
+  if(!me)return out;
+  const used=new Set(Object.entries(LW.oc).filter(([d,v])=>d!==ds&&v.swap).map(([,v])=>v.swap));
+  let d=shiftDate(LW.e,1);
+  for(let i=0;i<120&&out.length<6;i++,d=shiftDate(d,1)){
+    if(!isDutyDay(d)||ocOn(d)!==to||used.has(d))continue;
+    if((me.gaikin||[]).includes(wdayOf(d))||offAllDay(me.id,d))continue;
+    out.push(d);
+  }
+  return out;
+}
+/* ほかの人の変更などで選べなくなった選択を外す */
+function lwClean(){
+  const pd=pendPitch(LW), od=pendOc(LW);
+  Object.keys(LW.pitch).forEach(d=>{
+    if(!pd.includes(d)||!lwPitchCands(d).some(p=>p.id===LW.pitch[d]))delete LW.pitch[d];
+  });
+  Object.keys(LW.oc).forEach(d=>{
+    const v=LW.oc[d];
+    if(!od.includes(d)||!lwOcCands(d).some(p=>p.id===v.to)){ delete LW.oc[d]; return; }
+    if(v.swap&&!lwSwapDays(v.to,d).includes(v.swap))v.swap='';
+  });
+}
+function lwSetPitch(ds,v){ if(v)LW.pitch[ds]=v; else delete LW.pitch[ds]; renderLeaveWiz(); }
+function lwSetOc(ds,v){ if(v)LW.oc[ds]={to:v,swap:''}; else delete LW.oc[ds]; renderLeaveWiz(); }
+function lwSetSwap(ds,v){ if(LW.oc[ds])LW.oc[ds].swap=v; renderLeaveWiz(); }
+function lwDraw(kind,ds){
+  if(kind==='p'){
+    const c=lwPitchCands(ds); if(!c.length)return;
+    const taken=lwTaken(ds);
+    const good=c.filter(p=>rlWarn(p,ds,taken).length===0), use=good.length?good:c;   // ルールに反しない人を優先
+    LW.pitch[ds]=use[Math.floor(Math.random()*use.length)].id;
+  }else{
+    const c=lwOcCands(ds); if(!c.length)return;
+    LW.oc[ds]={to:c[Math.floor(Math.random()*c.length)].id,swap:''};
+  }
+}
+function lwSpin(kind,ds){ lwDraw(kind,ds); renderLeaveWiz(); }
+/* まだ決めていない日を、まとめてルーレットで決める */
+function lwSpinAll(kind){
+  (kind==='p'?pendPitch(LW):pendOc(LW)).forEach(ds=>{ if(!(kind==='p'?LW.pitch[ds]:LW.oc[ds]))lwDraw(kind,ds); });
+  renderLeaveWiz();
+}
+
+/* ---- 手順の移動 ---- */
+function lwStepList(){
+  const a=[]; if(!LW.leaveId)a.push(1);
+  if(pendPitch(LW).length)a.push(2);
+  if(pendOc(LW).length)a.push(3);
+  a.push(4); return a;
+}
+function lwNext(){
+  if(LW.step===1){
+    const f=readLeaveForm(), err=leaveProblems(f);
+    if(err){ alert(err); return; }
+    Object.assign(LW,f,{pitch:{},oc:{}});
+  }
+  const a=lwStepList(); LW.step=a[a.indexOf(LW.step)+1]||4;
+  lwMsg=''; renderLeaveWiz();
+}
+function lwBack(){ const a=lwStepList(), i=a.indexOf(LW.step); if(i>0){ LW.step=a[i-1]; renderLeaveWiz(); } }
+function lwReset(){ lwNew(); renderLeaveWiz(); }
+/* 登録済みの休みの、まだ決めていない代役を決める */
+function lwResume(id){
+  const l=leavesArr().find(x=>x.id===id); if(!l)return;
+  LW={step:1,leaveId:id,pid:l.pid,s:l.s,e:l.e,part:l.part||'all',pitch:{},oc:{}};
+  LW.step=lwStepList()[0]; lwMsg='';
+  renderLeaveWiz();
+  const card=document.getElementById('lvWiz').closest('.card');
+  if(card&&card.scrollIntoView)card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderLeaveWiz(){
+  const box=document.getElementById('lvWiz'); if(!box)return;
+  if(LW.leaveId&&!leavesArr().some(l=>l.id===LW.leaveId))lwNew();   // 入力中に、ほかの人がその休みを取り消した
+  const names=['休みを入力','ピッチの代役','オンコールの代役','確認して登録'];
+  document.getElementById('lvSteps').innerHTML=names.map((n,i)=>
+    `<li class="${LW.step===i+1?'on':(LW.step>i+1?'done':'')}"><b>${LW.step>i+1?'✓':i+1}</b>${n}</li>`).join('');
+  document.getElementById('lvStep1').style.display=LW.step===1?'':'none';
+  if(LW.step===1){ box.innerHTML=''; renderLeaveCheck(); return; }
+  lwClean();
+  const me=esc(pName(LW.pid)), list=lwStepList(), first=list[0]===LW.step;
+  const half=LW.part!=='all';
+  let h=`<div class="alert info"><b>${me}</b>　${spanLabel(LW.s,LW.e)}${partNote(LW)}</div>`;
+  const nav=(next)=>`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">`
+    +(first?'':`<button class="btn g" onclick="lwBack()">戻る</button>`)
+    +next+`<button class="btn g" onclick="lwReset()">やめる</button></div>`;
+  const nextBtn='<button class="btn p" onclick="lwNext()">次へ</button>';
+
+  if(LW.step===2){
+    h+=`<p class="muted" style="margin-bottom:4px">${me}がピッチ当番の日です。外勤日・ローテ中・休みの人は候補に出ません。決めない日は「あとで決める」のままにできます。</p>`;
+    h+=pendPitch(LW).map(ds=>{
+      const c=lwPitchCands(ds), taken=lwTaken(ds);
+      const opts=c.map(p=>{
+        const w=rlWarn(p,ds,taken);
+        return `<option value="${p.id}" ${LW.pitch[ds]===p.id?'selected':''}>${esc(p.name)}${w.length?'（'+w.join('・')+'）':''}</option>`;
+      }).join('');
+      return `<div class="wline"><span class="dt">${dsLabel(ds)}</span>`
+        +`<select aria-label="${dsLabel(ds)}のピッチ代役" onchange="lwSetPitch('${ds}',this.value)"><option value="">あとで決める</option>${opts}</select>`
+        +(c.length?`<button class="btn g sm" onclick="lwSpin('p','${ds}')">ルーレット</button>`:'<span class="pill ng">代われる人がいません</span>')
+        +'</div>';
+    }).join('');
+    h+=`<div style="margin-top:8px"><button class="btn g sm" onclick="lwSpinAll('p')">決めていない日をまとめてルーレット</button></div>`+nav(nextBtn);
+  }else if(LW.step===3){
+    h+=`<p class="muted" style="margin-bottom:4px">${me}がオンコールの日です。<b>その日だけ</b>担当を差し替えます（月×曜日の担当は変わりません）。`
+      +`「交換」を選ぶと、かわりに相手の担当日を${me}が受け持ちます。</p>`;
+    h+=pendOc(LW).map(ds=>{
+      const c=lwOcCands(ds), v=LW.oc[ds];
+      const opts=c.map(p=>`<option value="${p.id}" ${v&&v.to===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+      let sw='';
+      if(v){
+        const sd=lwSwapDays(v.to,ds);
+        sw=sd.length
+          ? `<select aria-label="${dsLabel(ds)}の交換" onchange="lwSetSwap('${ds}',this.value)"><option value="">交換しない（代役のみ）</option>`
+            +sd.map(d=>`<option value="${d}" ${v.swap===d?'selected':''}>交換：${dsLabel(d)}を${me}が担当</option>`).join('')+'</select>'
+          : '<span class="muted">交換できる日がありません</span>';
+      }
+      return `<div class="wline"><span class="dt">${dsLabel(ds)}</span>`
+        +`<select aria-label="${dsLabel(ds)}のオンコール代役" onchange="lwSetOc('${ds}',this.value)"><option value="">${half?'代役なし（そのまま担当）':'あとで決める'}</option>${opts}</select>`
+        +(c.length?`<button class="btn g sm" onclick="lwSpin('o','${ds}')">ルーレット</button>`:'<span class="pill ng">代われる人がいません</span>')
+        +sw+'</div>';
+    }).join('');
+    h+=`<div style="margin-top:8px"><button class="btn g sm" onclick="lwSpinAll('o')">決めていない日をまとめてルーレット</button></div>`+nav(nextBtn);
+  }else{
+    const rows=[], later='<span class="pill ng">あとで決める</span>';
+    pendPitch(LW).forEach(d=>rows.push(['ピッチ',dsLabel(d),LW.pitch[d]?`${me} → <b>${esc(pName(LW.pitch[d]))}</b>`:later]));
+    pendOc(LW).forEach(d=>{
+      const v=LW.oc[d];
+      rows.push(['オンコール',dsLabel(d),v?`${me} → <b>${esc(pName(v.to))}</b>`:(half?'<span class="pill na">代役なし</span>':later)]);
+      if(v&&v.swap)rows.push(['オンコール（交換）',dsLabel(v.swap),`${esc(pName(v.to))} → <b>${me}</b>`]);
+    });
+    const sh=LW.leaveId?[]:newShortages(LW);
+    if(sh.length)h+=`<div class="alert ng"><b>この休みで人数が足りなくなる日があります。</b><ul>${sh.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    h+=rows.length
+      ? `<div class="tblwrap"><table><thead><tr><th>当番</th><th>日付</th><th>変更</th></tr></thead><tbody>`
+        +rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td style="text-align:left">${r[2]}</td></tr>`).join('')+'</tbody></table></div>'
+      : '<div class="alert info">当番の変更はありません。休みだけを登録します。</div>';
+    h+=nav(`<button class="btn p" onclick="lwCommit()">${LW.leaveId?'この内容で反映する':'この内容で登録する'}</button>`);
+  }
+  box.innerHTML=h;
+}
+
+/* ④：休み・代役・交換をまとめて書き込む */
+function lwCommit(){
+  if(!LW.leaveId){ const err=leaveProblems(LW); if(err){ alert(err); return; } }
+  lwClean();
+  const pd=pendPitch(LW), od=pendOc(LW);
+  let l=leavesArr().find(x=>x.id===LW.leaveId);
+  if(!l){ l={id:uid(),pid:LW.pid,s:LW.s,e:LW.e,part:LW.part}; leavesArr().push(l); }
+  const me=pName(l.pid), pl=[], ol=[];
+  pd.forEach(d=>{
+    const to=LW.pitch[d]; if(!to)return;
+    (l.pitch||(l.pitch=[])).push({d,f:l.pid,t:to});
+    const fy=fyOf(d); (data.schedules[fy]||(data.schedules[fy]={}))[d]=to;
+    pl.push({d,f:me,t:pName(to)});
+  });
+  if(!data.ocEx)data.ocEx={};
+  od.forEach(d=>{
+    const v=LW.oc[d]; if(!v)return;
+    const rec=l.oc||(l.oc=[]);
+    rec.push({d,t:v.to,prev:data.ocEx[d]||''}); data.ocEx[d]=v.to;
+    ol.push({d,f:me,t:pName(v.to)});
+    if(v.swap){
+      rec.push({d:v.swap,t:l.pid,prev:data.ocEx[v.swap]||''}); data.ocEx[v.swap]=l.pid;
+      ol.push({d:v.swap,f:pName(v.to),t:me});
+    }
+  });
+  // 代役ルーレットの履歴にも残す
+  const now=Date.now();
+  [['rl',pl],['oc',ol]].forEach(([kind,days])=>{
+    if(!days.length)return;
+    const a=logArr(kind);
+    a.unshift({at:now,from:l.s,to:l.e,who:me,reason:'休みタブから登録',days});
+    if(a.length>LOG_MAX)a.length=LOG_MAX;
+  });
+  // 前年度より前に終わった休みは消す（データの容量対策）
+  const cut=k(thisFyNow()-1,4,1);
+  data.leaves=leavesArr().filter(x=>x.e>=cut||x.id===l.id);
+  const left=pd.filter(d=>!LW.pitch[d]).length+(l.part==='all'?od.filter(d=>!LW.oc[d]).length:0);
+  lwMsg=`${me}の休み（${spanLabel(l.s,l.e)}${partNote(l)}）を${LW.leaveId?'更新':'登録'}しました。`
+    +(pl.length||ol.length?`代役・交換 ${pl.length+ol.length}件を当番表に反映しました。`:'')
+    +(left?`代役が決まっていない日が ${left}日あります（下の一覧の「代役を決める」から続けられます）。`:'');
+  const id=l.id;
+  lwNew();
   document.getElementById('lvFrom').value=''; document.getElementById('lvTo').value='';
   document.getElementById('lvPart').value='all';
-  saveData(); renderAll();
+  const done=saveData(); renderAll();
+  // ほかの人の変更とぶつかって保存できなかった場合は、「登録しました」を消す
+  done.then(()=>{ if(lwMsg&&!leavesArr().some(x=>x.id===id)){ lwMsg=''; renderLeaveCheck(); } });
 }
+/* 休みを取り消す。この休みで入れた今日以降の代役・交換は、もとの担当に戻す */
 function delLeave(id){
   const l=leavesArr().find(x=>x.id===id); if(!l)return;
-  if(!confirm(`${pName(l.pid)}の休み（${spanLabel(l.s,l.e)}）を消します。\n`
-    +`代役ルーレットで入れた代役はそのまま残ります。必要なら当番表で戻してください。`))return;
+  const today=todayDs();
+  const pr=(l.pitch||[]).filter(r=>r.d>=today), or=(l.oc||[]).filter(r=>r.d>=today);
+  const n=pr.length+or.length;
+  if(!confirm(`${pName(l.pid)}の休み（${spanLabel(l.s,l.e)}）を取り消します。`
+    +(n?`\nこの休みで入れた代役・交換（今日以降の${n}件）は、もとの担当に戻します。`:'')
+    +`\nよろしいですか？`))return;
+  let kept=0;
+  pr.forEach(r=>{
+    if(dutyOn(r.d)===r.t&&data.people.some(p=>p.id===r.f))data.schedules[fyOf(r.d)][r.d]=r.f;
+    else kept++;                                   // あとから別の人に変えられていた
+  });
+  or.slice().reverse().forEach(r=>{
+    if((data.ocEx||{})[r.d]===r.t){ if(r.prev)data.ocEx[r.d]=r.prev; else delete data.ocEx[r.d]; }
+    else kept++;
+  });
   data.leaves=leavesArr().filter(x=>x.id!==id);
-  if(lastAddedLeave===id)lastAddedLeave=null;
+  if(LW.leaveId===id)lwNew();
+  lwMsg='';
   saveData(); renderAll();
+  if(kept)alert(`あとから変更されていた${kept}件は、そのままにしています。当番表で確認してください。`);
 }
 function togglePastLeaves(){ showPastLeaves=!showPastLeaves; renderLeaves(); }
 function renderLeaves(){
@@ -2790,29 +3009,21 @@ function renderLeaves(){
   if(!list.length){
     tb.innerHTML='<tr><td colspan="6" class="muted">これからの休みは登録されていません。</td></tr>';
   }else tb.innerHTML=list.map(l=>{
-    const st=leaveStatus(l), done=l.e<today;
-    const cell=(n,kind,soft)=>!n?'<span class="pill na">なし</span>'
-      :`<span class="pill ${soft?'na':'ng'}">担当のまま ${n}日</span>`
-        +(done?'':` <button class="btn g sm" onclick="goRoulette('${kind}','${l.id}')">代役を決める</button>`);
+    const half=l.part&&l.part!=='all';
+    const p=pendPitch(l).length, o=pendOc(l).length;
+    const pDone=(l.pitch||[]).length, oDone=(l.oc||[]).filter(r=>r.t!==l.pid).length;
+    const cell=(pend,done,soft)=>[
+      pend?`<span class="pill ${soft?'na':'ng'}">${soft?'担当のまま':'未対応'} ${pend}日</span>`:'',
+      done?`<span class="pill ok">代役済み ${done}日</span>`:''
+    ].filter(Boolean).join(' ')||'<span class="pill na">なし</span>';
     return `<tr><td style="text-align:left;white-space:nowrap"><span class="dot" style="background:${pColor(l.pid)}"></span>${esc(pName(l.pid))}</td>`
       +`<td style="white-space:nowrap">${spanLabel(l.s,l.e)}</td><td>${PART_NAME[l.part]||'終日'}</td>`
-      +`<td style="text-align:left">${cell(st.p,'rl',false)}</td>`
-      +`<td style="text-align:left">${cell(st.o,'oc',l.part!=='all')}</td>`
-      +`<td><button class="btn d sm" onclick="delLeave('${l.id}')">消す</button></td></tr>`;
+      +`<td style="text-align:left">${cell(p,pDone,false)}</td>`
+      +`<td style="text-align:left">${cell(o,oDone,half)}</td>`
+      +`<td style="white-space:nowrap">${p||o?`<button class="btn p sm" onclick="lwResume('${l.id}')">代役を決める</button> `:''}`
+      +`<button class="btn d sm" onclick="delLeave('${l.id}')">取り消す</button></td></tr>`;
   }).join('');
-  renderLeaveCheck();
-}
-/* 休みの期間と休む人を入れた状態で、代役ルーレットを開く */
-function goRoulette(kind,id){
-  const l=leavesArr().find(x=>x.id===id); if(!l)return;
-  const fy=fyOf(l.s); if(fy!==curFy&&fy>=FY_MIN)setFy(fy);
-  showTab(kind==='rl'?'s':'o');
-  document.getElementById(kind+'From').value=l.s;
-  document.getElementById(kind+'To').value=l.e===l.s?'':l.e;
-  document.getElementById(kind+'Who').value=l.pid;
-  if(kind==='rl')renderRoulette(); else renderOcRoulette();
-  const card=document.getElementById(kind+'From').closest('.card');
-  if(card&&card.scrollIntoView)card.scrollIntoView({behavior:'smooth',block:'start'});
+  renderLeaveWiz();
 }
 
 /* ---- 全体表タブ ---- */
@@ -2916,7 +3127,8 @@ Object.assign(window,{showTab,savePerson,cancelEdit,editPerson,delPerson,toggleA
   onOcFyChange,openOcModal,closeOcModal,saveOcModal,ocAutoAssign,ocFill,ocClear,
   openOcDayModal,saveOcDayModal,closeOcDayModal,openOcMonthFromDay,
   ocRenderMsg,ocToChanged,ocCopyMsg,toggleStaff,
-  onGFyChange,gJump,gToggleAll,gCopyRisk,renderLeaveCheck,addLeave,delLeave,goRoulette,togglePastLeaves,
+  onGFyChange,gJump,gToggleAll,gCopyRisk,renderLeaveCheck,delLeave,togglePastLeaves,
+  lwNext,lwBack,lwReset,lwResume,lwSetPitch,lwSetOc,lwSetSwap,lwSpin,lwSpinAll,lwCommit,
   reloadNoop:()=>{}});
 
 (async function init(){
